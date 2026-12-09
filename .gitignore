@@ -1,0 +1,31 @@
+# code only: data, manuscripts, figures and intermediates are never committed
+# MIMIC-IV and eICU-CRD fall under the PhysioNet DUA, so CSV and RDS files cannot be redistributed
+
+out/
+ms/
+fig/
+supp/
+dist/
+
+*.rds
+*.RDS
+*.csv
+# docs/*.csv are aggregate inputs and documentation, not patient-level data.
+# FIG5_SENSITIVITY_ROWS.csv is read by stage 65; DATA_DICTIONARY.csv ships with the code.
+!docs/*.csv
+*.png
+*.pdf
+*.zip
+
+_scratch_*/
+R_bak_*/
+sql_bak_*/
+work_verify/
+
+.Rhistory
+.RData
+.Rproj.user/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

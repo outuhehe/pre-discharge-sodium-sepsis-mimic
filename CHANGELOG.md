@@ -1,0 +1,155 @@
+# Change log
+
+The package is frozen against manuscript v32_B86. This file records the packaging
+rounds that followed the analysis freeze. No round after B48 changed a script that
+produces a manuscript estimate; `out/refit_primary.csv` is the frozen refit output, and
+its current sha256 is recorded in `EXPECTED_RESULTS.md`.
+
+## B86. Submission package pass
+
+- Added the 136-137 mmol/L row and the complete risk-difference column to Table 3
+  (stage 90), merged the eICU flow panel into Figure 2, recoded Figure 4 as a
+  Kaplan-Meier plot, and overlaid the sodium histogram on Figure 1.
+- Added the RECORD and STROBE checklists and removed duplicated sentences from
+  Additional file 1.
+- Verification: full chain `== all passed: 74 stage(s) ==`, exit code 0; stage 87
+  `[PASS]`; stage 89 `[PASS] R 56 / Python 5 / SQL 34`.
+
+## B85. Test harness path fix
+
+- Fixed `tests/testthat.R`: it now resolves `MIMIC_PROJ` to the absolute project
+  root before `test_dir()` changes the working directory. Previously a fresh
+  checkout run exactly as the README instructs failed at the first test because
+  `out/t1_pf.rds` was looked up under `tests/testthat/out/`.
+- No analysis script changed. The 77-stage chain, Figure 4 recode and
+  `out/refit_primary.csv` are unchanged from B84.
+
+Verification: `Rscript tests/testthat.R` PASS from the project root; `run.bat
+check` PASS with and without `env/rlib`; `run.bat offline` 45/45; `run.bat full`
+77/77; demo 13/13.
+
+## B84. ASCII gate and offline library
+
+- Excluded `env/rlib` from `env/check_ascii.ps1` in the same way stage 89 now
+  excludes it. `run.bat check` with an unpacked offline library previously failed
+  on the third-party packages' own Markdown files (78 files), although the package
+  code itself was ASCII.
+- No analysis script changed. The 77-stage chain, Figure 4 recode and
+  `out/refit_primary.csv` are unchanged from B83.
+
+Verification: `run.bat check` PASS with the unpacked library; `run.bat offline`
+45/45; `run.bat full` 77/77; demo 13/13; fresh checksums 145/145.
+
+## B83. Audit fixes
+
+- Recoded Figure 4 from the raw pre-discharge sodium into the manuscript primary
+  bands, `136-137` and `138-141` (reference), instead of the earlier SQL split at
+  139. The recoded counts are 3,339 and 7,574, matching Table 1. The 30-day
+  incidences are now 25.1, 21.6, 20.1, 20.9 and 22.1 per cent for `<136`,
+  `136-137`, `138-141`, `142-145` and `>145`. The primary model and
+  `out/refit_primary.csv` are unchanged.
+- Narrowed the syntax gate to `env/*.R`. It no longer recurses into `env/rlib`,
+  where third-party package sources such as `MASS/scripts/ch16.R` are not valid R.
+  `run.bat offline` now reaches stage 89 with an unpacked library.
+- Added `!docs/*.csv` to `.gitignore`. `docs/FIG5_SENSITIVITY_ROWS.csv` is an input
+  to stage 65 and `docs/DATA_DICTIONARY.csv` is delivered documentation; the
+  blanket `*.csv` rule would have dropped both from a public repository clone.
+- Set the `run.sh` Unix mode to 100755 in the zip metadata, so `./run.sh demo` works
+  after extraction. The README still recommends `bash run.sh demo` as a fallback.
+- Clarified that `SHA256SUMS.txt` is checked before the first stage: a rebuild
+  rewrites figures and PDF/PNG device timestamps change their bytes.
+
+Verification: 77/77 stages, stage 87 PASS, `out/refit_primary.csv` sha256 unchanged;
+fresh demo 13/13; fresh full 146/146 checksums before the run; `run.bat offline` with
+the unpacked library.
+
+## B82. Repository shell and metadata
+
+- Added `.gitignore` to the archive (it existed in the working tree but was
+  excluded from the zip) and added an RStudio project file,
+  `sodium_sepsis_mimic.Rproj`, at the package root.
+- Added `data/README.md` as a named data folder that states no patient data are
+  shipped and that `out/` is created at run time.
+- Corrected `CITATION.cff` from version B79 to B82, matching `.zenodo.json`,
+  `README.md` and `PACKAGE_INFO.md`. No repository URL or DOI is recorded because
+  neither exists yet.
+- No analysis or figure script changed; the chain remains 77 stages.
+
+Verification: archive rebuilt at 146 files; `verify_zip.py` 0 checksum mismatches
+(145 slim / 146 full); `run.bat demo` 13/13; the full chain was not rerun because no
+script on it changed, so the B81 77/77 result and the `refit_primary.csv` sha256
+still stand.
+
+## B81. Figures 4 and 5 moved into the chain
+
+- Added stage 64 (`R/64_fig4_cif.R`): recomputes the cumulative incidence of
+  readmission by discharge sodium band from `out/t1_readm.csv` and
+  `out/na_hosp.csv`, with death as a competing event, and writes
+  `figs/fig4_cif_readmission.png` and `.pdf` plus the plotted grid
+  `out/fig4_cif_curves.csv`. Base R graphics only.
+- Added stage 65 (`R/65_fig5_forest.R`): draws the twelve-row sensitivity forest
+  from `docs/FIG5_SENSITIVITY_ROWS.csv` and writes
+  `figs/fig5_sensitivity_forest.png` and `.pdf`. Base R graphics only, no
+  matplotlib, so the stage runs in the offline library.
+- Added `docs/FIG5_SENSITIVITY_ROWS.csv` and listed it in `docs/README.md`; the
+  rows are transcribed at manuscript precision from the sensitivity outputs of
+  stages 63, 66 and 72 to 86, and the script refits nothing.
+- The chain is now 77 stages: 32 SQL, 41 R and 4 Python. `docs/MANUSCRIPT_MAP.md`,
+  `README.md`, `REPRODUCE.md`, `EXPECTED_RESULTS.md` and `PACKAGE_INFO.md` were
+  updated from "data yes, image no" to stages 64 and 65.
+
+Verification of this round: clean extract, full chain `== all passed: 77 stage(s) ==`
+with exit 0; stages 64 and 65 exit 0 and rewrite both figure files; stage 87 PASS
+(21 refit rows, 7 checked); stage 89 gate PASS (R 54, Python 4, SQL 34);
+`out/refit_primary.csv` sha256 unchanged (`60E0586F...675E`); `verify_zip.py`
+0 checksum mismatches.
+
+## B80. Documentation and file layout completed
+
+- Added a `docs/` folder: `DATA_DICTIONARY.csv` (one row per analysis variable,
+  traced to its defining SQL line), `MANUSCRIPT_MAP.md` (stage and output for each
+  table and figure) and `CODE_LISTS.md` (laboratory item identifiers with their
+  v3.1 labels).
+- Added `CHANGELOG.md`, `requirements.txt`, `.zenodo.json` and `.gitattributes` at
+  the package root.
+- Added the delivered figure files (`fig/`, `figs/`) to the archive, which
+  previously shipped code only. At B80, Figures 4 and 5 shipped as images with
+  their aggregate inputs; B81 moves their plotting into the chain.
+- Fixed the data-dictionary generator: after the B71 rename, `py/69` still filtered
+  SQL files by names starting with `dlab_` or `e1_`, so it traced no definition
+  and left all 39 `defined_in` cells blank. It now matches the stage-numbered names
+  and traces all 39 columns.
+- `run.bat` now looks for `psql.exe` under the standard PostgreSQL install folders
+  (17, 16, 18, 15) when `PSQL` is unset, the same way it already located
+  `Rscript.exe`. Without this, a reader whose psql is installed but not on `PATH`
+  hit a hard stop at `full`.
+- Corrected three documents that named `out/verify_outputs.txt`; stage 87 writes
+  `out/87_verify_outputs.txt`.
+
+Verification of this round: clean extract, full chain `== all passed: 75 stage(s) ==`
+with exit 0; stage 87 PASS (21 refit rows, 7 checked); stage 89 gate PASS (R 52,
+Python 4, SQL 34); `out/refit_primary.csv` sha256 unchanged
+(`60E0586F...675E`); `run.bat demo` 13/13; `verify_zip.py` 0 checksum mismatches.
+- README now states which figures a rebuild regenerates and which are shipped as
+  assembled images.
+
+## B79. Documentation restructured
+
+- README cut from 69,731 to about 15,000 bytes; development narrative archived
+  outside the submission package.
+- Added `EXPECTED_RESULTS.md`, `DATA_AVAILABILITY.md`, `SECURITY_AND_PRIVACY.md`,
+  `CITATION.cff` and `sessionInfo.txt`.
+- `PACKAGE_INFO.md` reduced to an inventory; run order lives in `REPRODUCE.md` only.
+
+## B78 and earlier
+
+B78 repaired packaging only: two stages that still read pre-rename output names,
+the demo log inside the checksum list, and the missing `.sqlfluff`. Earlier rounds
+B46 to B77 covered prose, references, the cover letter, additional-file numbering,
+the prerequisite stages 8 and 9, working-directory and locale pinning, launchers
+and the offline library. The round-by-round record is kept outside the submission
+archive in the author's working copy.
+
+## B86. Manuscript rewrite, no analytical change
+
+Replaced the manuscript file with `ms/Yang_sodium_BMC_Public_Health_B86.md`, updated the citation title and package metadata, and left every analysis stage, table, figure and expected value unchanged. The B86 manuscript shortens the abstract to 349 words, changes the title to the final association wording, and aligns the supplementary and STROBE titles. This round is prose and packaging only; no estimate was recomputed.

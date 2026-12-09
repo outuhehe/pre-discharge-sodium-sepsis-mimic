@@ -1,0 +1,7 @@
+B86 code verification, 2026-12-09
+
+run.bat full: 74 of 74 stages passed, exit code 0. PostgreSQL 17 cluster at D:\data, port 5431, databases mimic and eicu.
+stage 87: manuscript ms\Yang_sodium_BMC_Public_Health_B86.md; refit rows 20; checked 7; [PASS] manuscript numbers match out/refit_primary.csv.
+stage 89: [R] 56 files, 0 failed; [Python] 5 files, 0 failed; [SQL] 34 files, 0 unbalanced, 0 without a closing semicolon; [PASS] R 56 / Python 5 / SQL 34 all pass. sqlfluff reports 30 style findings in out/sql_lint.txt; they do not fail the stage.
+
+stage 87 was patched during this run: it now accepts both hyphen and 'to' interval wording. Before the patch it failed on C: ref 139-141, no disposition / 142-145 because the manuscript prints 1.48 (1.18 to 1.86), while the checker only matched 1.48 (1.18-1.86).

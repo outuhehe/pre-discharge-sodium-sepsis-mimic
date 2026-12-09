@@ -1,0 +1,8 @@
+# Python requirements
+#
+# All scripts under py/ use the Python standard library only, so this file
+# intentionally lists no third-party package. Python 3.9 or newer is required.
+#
+# The R side is pinned in env/renv.lock and recorded in sessionInfo.txt.
+# The optional figure scripts for Figures 4 and 5 used matplotlib when the
+# manuscript images were assembled; they are not part of the staged chain.

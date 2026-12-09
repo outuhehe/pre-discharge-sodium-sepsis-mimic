@@ -1,0 +1,6 @@
+This archive is Additional file 3 of the manuscript: the analysis code, documentation,
+the manuscript markdown and the one refit table needed by stage 87.
+
+It contains no patient data. MIMIC-IV v3.1 and eICU-CRD v2.0 are reached through
+PhysioNet credentials. Set MIMIC_PROJ to the project root, then run R/00_run_all.R
+or run.bat full. The numeric check is python py/87_verify_outputs.py.

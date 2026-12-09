@@ -1,0 +1,40 @@
+table,variable,term,dtype,n,missing_pct,min,p50,max,unit,defined_in,itemid_on_line
+t1_pf,hadm_id,,int,18467,0.0,,,,,sql/10_dlab_base.sql:45,
+t1_pf,subject_id,,int,18467,0.0,,,,,sql/10_dlab_base.sql:59,
+t1_pf,death30,death within 30 days after discharge,int,18467,0.0,0.0,0.0,1.0,,sql/10_dlab_base.sql:76,
+t1_pf,band,,str,18467,0.0,,,,,sql/15_dlab_final.sql:19,
+t1_pf,is_home,discharge disposition,str,18467,0.0,,,,,sql/19_dlab_home.sql:14,
+t1_pf,discharge_location,,str,18467,0.0,,,,,sql/10_dlab_base.sql:66,
+t1_pf,anchor_age,age,int,18467,0.0,18.0,66.0,91.0,,sql/10_dlab_base.sql:62,
+t1_pf,gender,,str,18467,0.0,,,,,sql/10_dlab_base.sql:63,
+t1_pf,sofa_max,maximum SOFA score,int,18467,0.0,2.0,3.0,20.0,,sql/10_dlab_base.sql:50,
+t1_pf,los_hosp,length of hospital stay,float,18467,0.0,0.15,8.57,308.96,days,sql/10_dlab_base.sql:67,
+t1_pf,los_icu,,float,18467,0.0,0.1119,2.6805,159.6668,,sql/10_dlab_base.sql:68,
+t1_pf,cr,discharge creatinine,float,18467,1.03,0.1,0.9,19.3,mg/dL,sql/13_dlab_panel.sql:31,50912
+t1_pf,hb,discharge haemoglobin,float,18467,9.18,4.7,9.6,18.7,g/dL,sql/13_dlab_panel.sql:34,51222
+t1_pf,na,discharge serum sodium,int,18467,0.0,117.0,138.0,170.0,mmol/L,sql/13_dlab_panel.sql:27,50983
+t1_pf,bun,blood urea nitrogen,int,18467,1.08,1.0,19.0,218.0,mg/dL,sql/13_dlab_panel.sql:40,51006
+t1_pf,first_careunit,,str,18467,0.0,,,,,sql/21_dlab_panel_first.sql:62,
+t1_pf,charlson,Charlson comorbidity index,int,18467,0.0,0.0,5.0,18.0,,sql/21_dlab_panel_first.sql:63,
+t1_pf,vent_invasive,invasive mechanical ventilation,str,18467,0.0,,,,,sql/21_dlab_panel_first.sql:36,
+t1_pf,vent_noninvasive,non-invasive ventilation,str,18467,0.0,,,,,sql/21_dlab_panel_first.sql:37,
+t1_pf,rrt_any,renal replacement therapy,str,18467,0.0,,,,,sql/21_dlab_panel_first.sql:43,
+t1_pa,hadm_id,,int,22197,0.0,,,,,sql/10_dlab_base.sql:45,
+t1_pa,subject_id,,int,22197,0.0,,,,,sql/10_dlab_base.sql:59,
+t1_pa,death30,death within 30 days after discharge,int,22197,0.0,0.0,0.0,1.0,,sql/10_dlab_base.sql:76,
+t1_pa,band,,str,22197,0.0,,,,,sql/15_dlab_final.sql:19,
+t1_pa,is_home,discharge disposition,str,22197,0.0,,,,,sql/19_dlab_home.sql:14,
+t1_pa,discharge_location,,str,22197,0.0,,,,,sql/10_dlab_base.sql:66,
+t1_pa,anchor_age,age,int,22197,0.0,18.0,65.0,91.0,,sql/10_dlab_base.sql:62,
+t1_pa,gender,,str,22197,0.0,,,,,sql/10_dlab_base.sql:63,
+t1_pa,sofa_max,maximum SOFA score,int,22197,0.0,2.0,3.0,20.0,,sql/10_dlab_base.sql:50,
+t1_pa,los_hosp,length of hospital stay,float,22197,0.0,0.15,8.51,515.56,days,sql/10_dlab_base.sql:67,
+t1_pa,los_icu,,float,22197,0.0,0.1119,2.6579,159.6668,,sql/10_dlab_base.sql:68,
+t1_pa,cr,discharge creatinine,float,22197,0.94,0.1,0.9,19.3,mg/dL,sql/13_dlab_panel.sql:31,50912
+t1_pa,hb,discharge haemoglobin,float,22197,8.67,4.7,9.5,18.7,g/dL,sql/13_dlab_panel.sql:34,51222
+t1_pa,na,discharge serum sodium,int,22197,0.0,117.0,138.0,170.0,mmol/L,sql/13_dlab_panel.sql:27,50983
+t1_pa,first_careunit,,str,22197,0.0,,,,,sql/21_dlab_panel_first.sql:62,
+t1_pa,charlson,Charlson comorbidity index,int,22197,0.0,0.0,5.0,18.0,,sql/21_dlab_panel_first.sql:63,
+t1_pa,vent_invasive,invasive mechanical ventilation,str,22197,0.0,,,,,sql/21_dlab_panel_first.sql:36,
+t1_pa,vent_noninvasive,non-invasive ventilation,str,22197,0.0,,,,,sql/21_dlab_panel_first.sql:37,
+t1_pa,rrt_any,renal replacement therapy,str,22197,0.0,,,,,sql/21_dlab_panel_first.sql:43,

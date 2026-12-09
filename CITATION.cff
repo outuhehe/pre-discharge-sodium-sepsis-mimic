@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the associated article and this archive."
+title: "Pre-discharge sodium in the upper reference range and 30-day post-discharge mortality among sepsis survivors: a MIMIC-IV cohort study (analysis code)"
+type: software
+authors:
+  - family-names: Yang
+    given-names: Qi
+    orcid: "https://orcid.org/0009-0004-8845-0960"
+    affiliation: "Department of Critical Care Medicine, Neijiang Hospital of Traditional Chinese Medicine, Neijiang, Sichuan, China"
+license: MIT
+version: B86
+date-released: 2026-12-08
+keywords:
+  - MIMIC-IV
+  - sepsis
+  - serum sodium
+  - post-discharge mortality
+  - reproducibility

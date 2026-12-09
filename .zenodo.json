@@ -1,0 +1,24 @@
+{
+  "title": "Pre-discharge serum sodium in the upper reference range and 30-day mortality after hospital discharge among sepsis survivors: analysis code",
+  "upload_type": "software",
+  "description": "Reproducibility package for a retrospective cohort study in MIMIC-IV v3.1 with an eICU-CRD v2.0 consistency panel. The archive contains SQL, R and Python code, the statistical analysis plan, checkpoint values and documentation. No patient-level data are included; the source databases are available from PhysioNet to credentialed users.",
+  "creators": [
+    {
+      "name": "Yang, Qi",
+      "orcid": "0009-0004-8845-0960",
+      "affiliation": "Department of Critical Care Medicine, Neijiang Hospital of Traditional Chinese Medicine, Neijiang, Sichuan, China"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "version": "B85",
+  "publication_date": "2026-12-08",
+  "keywords": [
+    "MIMIC-IV",
+    "eICU-CRD",
+    "sepsis",
+    "serum sodium",
+    "post-discharge mortality",
+    "reproducibility"
+  ]
+}

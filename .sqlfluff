@@ -1,0 +1,12 @@
+[sqlfluff]
+# PostgreSQL is the analysis engine for both the mimic and eicu schemas.
+dialect = postgres
+templater = raw
+# This gate reports correctness hazards only. Style rules (spacing, capitalisation, line length,
+# indentation, CTE blank lines) are deliberately off: reformatting 30 SQL files would change
+# nothing in the results and would make the files harder to diff against published versions.
+#   AM04 ambiguous column reference      AL05 alias declared but never used
+#   RF02 unqualified reference in a subquery or join
+#   LT12 file does not end with a newline
+rules = AM04, AL05, RF02, LT12
+processes = 1
