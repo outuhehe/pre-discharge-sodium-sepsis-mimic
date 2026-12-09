@@ -11,20 +11,24 @@ CREATE TABLE work_dlab.pf_hadm (hadm_id bigint PRIMARY KEY);
 
 DROP TABLE IF EXISTS work_dlab.meas_cnt;
 CREATE TABLE work_dlab.meas_cnt AS
-SELECT b.hadm_id,
-       l.itemid,
-       count(*) AS n_meas
-FROM work_dlab.pf_hadm b
-JOIN mimiciv_hosp.labevents l ON l.hadm_id = b.hadm_id
-WHERE l.itemid IN (50983, 50912, 51222, 51006)
-  AND l.valuenum IS NOT NULL
-  -- Same physiologic guards as dlab_01: cr 0<v<50, na 90-190, hb 2-25; otherwise this table will not reconcile with the 190/1,695 in the manuscript
-  AND (l.itemid <> 50912 OR (l.valuenum > 0   AND l.valuenum < 50))
-  AND (l.itemid <> 50983 OR (l.valuenum >= 90 AND l.valuenum <= 190))
-  AND (l.itemid <> 51222 OR (l.valuenum >= 2  AND l.valuenum <= 25))
-  AND l.charttime >= (SELECT dischtime FROM work_dlab.base x WHERE x.hadm_id = b.hadm_id) - interval '24 hour'
-  AND l.charttime <= (SELECT dischtime FROM work_dlab.base x WHERE x.hadm_id = b.hadm_id)
-GROUP BY b.hadm_id, l.itemid;
+SELECT p.hadm_id, v.itemid, x.n_meas
+FROM work_dlab.pf_hadm p
+JOIN work_dlab.base b ON b.hadm_id = p.hadm_id
+CROSS JOIN (VALUES (50983),(50912),(51222),(51006)) AS v(itemid)
+CROSS JOIN LATERAL (
+    SELECT count(*) AS n_meas
+    FROM work_dlab.lab_hot l
+    WHERE l.hadm_id = p.hadm_id
+      AND l.itemid = v.itemid
+      AND l.valuenum IS NOT NULL
+      -- Same physiologic guards as dlab_01: cr 0<v<50, na 90-190, hb 2-25; otherwise this table will not reconcile with the 190/1,695 in the manuscript
+      AND (v.itemid <> 50912 OR (l.valuenum > 0   AND l.valuenum < 50))
+      AND (v.itemid <> 50983 OR (l.valuenum >= 90 AND l.valuenum <= 190))
+      AND (v.itemid <> 51222 OR (l.valuenum >= 2  AND l.valuenum <= 25))
+      AND l.charttime >= b.dischtime - interval '24 hour'
+      AND l.charttime <= b.dischtime
+) x
+WHERE x.n_meas > 0;
 
 CREATE INDEX ix_meas_cnt ON work_dlab.meas_cnt (itemid);
 

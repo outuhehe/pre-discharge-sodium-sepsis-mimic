@@ -1,7 +1,12 @@
 # Python requirements
 #
-# All scripts under py/ use the Python standard library only, so this file
-# intentionally lists no third-party package. Python 3.9 or newer is required.
+# The four staged scripts (stages 69, 87, 88, 89) use the Python standard
+# library only, so a staged run needs no third-party package. Python 3.9 or
+# newer is required.
+#
+# Optional, not part of the staged chain: py/58_merge_fig2.py composes Figure 2
+# from two PNG panels and needs Pillow. Tested with Pillow 13.0.0:
+#   python -m pip install "Pillow==13.0.0"
 #
 # The R side is pinned in env/renv.lock and recorded in sessionInfo.txt.
 # The optional figure scripts for Figures 4 and 5 used matplotlib when the

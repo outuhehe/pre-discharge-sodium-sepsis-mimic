@@ -5,6 +5,82 @@ rounds that followed the analysis freeze. No round after B48 changed a script th
 produces a manuscript estimate; `out/refit_primary.csv` is the frozen refit output, and
 its current sha256 is recorded in `EXPECTED_RESULTS.md`.
 
+## B86.4 Reviewer entry page (2026-12-09)
+
+- Added `FOR_REVIEWERS.md` as the first file a reviewer should open. It separates
+  the no-credential path (`run.bat demo`) from the credentialed path
+  (`run.bat check` then `run.bat full`), lists the expected outputs and the two
+  key hashes, and points to `REPRODUCE.md` for the full checklist.
+- `README.md` and `PACKAGE_INFO.md` now point to that page; the file manifest and
+  checksum list were refreshed.
+
+## B86.3 R-stage performance pass (2026-12-09)
+
+- Stage 13 now builds `adm_lab` with one `DISTINCT ON (hadm_id, itemid)` pass
+  over `work_dlab.lab_hot` instead of a lateral probe per admission and itemid.
+  The old and new `adm_lab` (211,550 rows) and `panel` (75,766 rows) tables had
+  0 rows on both sides of a two-way `EXCEPT`.
+- Stage 63 now builds the design matrix once per imputed dataset and calls
+  `glm.fit` on the 180 delta and imputation combinations. The covariance for
+  the confidence interval is rebuilt from the QR decomposition, because
+  `glm.fit` does not return `cov.unscaled`. The output is byte-identical to the
+  pre-change `r52_hb_delta.csv`.
+- Isolated timings: stage 13 27.4 to 1.8 s; stage 63 30.5 to 24.3 s.
+- Verification: dropped `work_dlab`, `regen_derived` and `work_eicu_na`, then
+  one uninterrupted `run.bat full` passed 74 of 74 stages, exit 0, in 8 min 32 s.
+  Stage 87 `[PASS]`; stage 89 `[PASS] R 57 / Python 5 / SQL 34`;
+  `out/refit_primary.csv` retained sha256
+  32B40CDF4453A1E3F5286DB5DCE0A8E795A28DBAE16C8454B43AFA7948784DE1; and
+  `out/r52_hb_delta.csv` retained sha256
+  BF9C28F96361CE632103958EABDD38150AFCE375D84EA5FE712E6410709F0F98.
+
+## B86.2 SQL performance pass (2026-12-09)
+
+- Stage 10 now builds `work_dlab.lab_hot`, a 20,971,592-row slice of the five
+  lab itemids used downstream (50983, 50912, 51222, 51301, 51006), indexed by
+  `(hadm_id, itemid, charttime)` and with a partial covering index for 50983.
+  The slice also carries `valueuom`.
+- Stages 13, 20, 22, 27, 28, 36 and 61 now probe that slice with lateral joins
+  or per-admission aggregates. Where a stage needs the first value in a window,
+  the lateral scan orders by charttime and specimen_id and stops at one row.
+- Stage 22 reads the peak sodium from the hot slice instead of scanning
+  `labevents`; stage 28 reads in-hospital sodium from the same slice and filters
+  units in place.
+- Stage 36 still counts all 50983 records in the database, but reads them from
+  the covered partial index instead of scanning `mimiciv_hosp.labevents`.
+- Row-level checks before and after the rewrite found 0 differences for the
+  affected tables: stage 13 211,550 rows, stage 20 29,642, stage 22 22,026
+  (na_peak2) and 18,467 (na_drop2), stage 27 17,930, stage 28 18,467, stage 36
+  59,302, stage 61 71,784.
+- Verification: dropped `work_dlab`, `regen_derived` and `work_eicu_na`, then one
+  uninterrupted `run.bat full` passed 74 of 74 stages, exit 0, in 8 min 56 s
+  (previous clean-room 27 min 34 s; the first clean-room after the hot-slice
+  rewrite ran in 14 min 40 s). Stage 87 `[PASS]`; stage 89
+  `[PASS] R 57 / Python 5 / SQL 34`; `out/refit_primary.csv` retained sha256
+  32B40CDF4453A1E3F5286DB5DCE0A8E795A28DBAE16C8454B43AFA7948784DE1.
+
+## B86.1 One-click clean-room pass (2026-12-09)
+
+- Stage 8 now bootstraps `regen_derived.kdigo_stages` from
+  `mimiciv_derived.kdigo_stages` when the target is absent, and stage 10 creates
+  the `work_dlab` schema before its first table.
+- `R/00_run_all.R` and `STAGE_INDEX.csv` now run stage 25 before 23 and stage 35
+  before 33, because the exporters read tables those builders create. The run
+  order is the controller order, not numeric file order.
+- `run.bat` looks for R 4.6.1 under `%LOCALAPPDATA%\R` and `%ProgramFiles%\R`
+  before the generic `PATH` hit, and for psql under `%ProgramFiles%\PostgreSQL`
+  and `D:\Physionet\postgresql`. A standard install needs neither `RSCRIPT` nor
+  `PSQL`.
+- Added `cowplot` 1.2.0 to `env/renv.lock`; stage 57 loads it but the lock had
+  omitted it. The lock and library now both hold 120 packages.
+- `requirements.txt` now names Pillow 13.0.0 as optional for
+  `py/58_merge_fig2.py`; the four staged Python scripts still use the standard
+  library only.
+- Verification: dropped `work_dlab`, `regen_derived` and `work_eicu_na`, then one
+  uninterrupted `run.bat full`: `== all passed: 74 stage(s) ==`, exit 0, 27 min
+  34 s. `run.bat demo` 13/13; `run.bat check` 120/120 PASS; stage 87 PASS;
+  manifest 36 entries, 0 missing, 0 drifted. No manuscript estimate changed.
+
 ## B86. Submission package pass
 
 - Added the 136-137 mmol/L row and the complete risk-difference column to Table 3
@@ -13,7 +89,7 @@ its current sha256 is recorded in `EXPECTED_RESULTS.md`.
 - Added the RECORD and STROBE checklists and removed duplicated sentences from
   Additional file 1.
 - Verification: full chain `== all passed: 74 stage(s) ==`, exit code 0; stage 87
-  `[PASS]`; stage 89 `[PASS] R 56 / Python 5 / SQL 34`.
+  `[PASS]`; stage 89 `[PASS] R 57 / Python 5 / SQL 34`.
 
 ## B85. Test harness path fix
 

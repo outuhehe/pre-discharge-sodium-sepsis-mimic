@@ -121,6 +121,13 @@
       "Repository": "CRAN",
       "Requirements": []
     },
+    "cowplot": {
+      "Package": "cowplot",
+      "Version": "1.2.0",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Requirements": ["ggplot2", "gtable", "grid", "scales"]
+    },
     "cpp11": {
       "Package": "cpp11",
       "Version": "0.5.5",

@@ -39,6 +39,11 @@
 -- Definitions: adults (anchor_age >= 18); first ICU stay per hadm; in-hospital deaths excluded; death 1-30 days after discharge counted as the event
 -- Guardrails: no real calendar year is applied to intime; follow-up uses dod::date - dischtime::date; boolean aggregation via bool_or
 
+SET statement_timeout = '1800s';
+SET maintenance_work_mem = '1GB';
+
+CREATE SCHEMA IF NOT EXISTS work_dlab;
+
 DROP TABLE IF EXISTS work_dlab.base;
 CREATE TABLE work_dlab.base AS
 WITH first_icu AS (
@@ -87,6 +92,30 @@ WHERE p.anchor_age >= 18
 
 CREATE INDEX ix_dlab_base_hadm ON work_dlab.base (hadm_id);
 CREATE INDEX ix_dlab_base_subj ON work_dlab.base (subject_id);
+
+-- Hot laboratory slice. Stages 13, 20, 22, 27, 28, 36 and 61 all join
+-- labevents on hadm_id with a small itemid list and a 24-hour window.
+-- labevents has no hadm_id index, so each stage used to scan millions of lab
+-- rows. Build the slice once here; the stages then probe a narrow indexed table.
+DROP TABLE IF EXISTS work_dlab.lab_hot;
+CREATE TABLE work_dlab.lab_hot AS
+SELECT hadm_id, itemid, charttime, valuenum, value, valueuom, specimen_id
+FROM mimiciv_hosp.labevents
+WHERE itemid IN (50983, 50912, 51222, 51301, 51006);
+
+CREATE INDEX ix_lab_hot_hadm_item_time
+    ON work_dlab.lab_hot (hadm_id, itemid, charttime)
+    INCLUDE (valuenum, specimen_id);
+
+-- Covering partial index for the whole-database 50983 count in stage 36 and
+-- the sodium-only scan in stage 28. It carries every column those two stages
+-- read, so both can run index-only.
+CREATE INDEX ix_lab_hot_na
+    ON work_dlab.lab_hot (itemid)
+    INCLUDE (hadm_id, charttime, valuenum, value, valueuom)
+    WHERE itemid = 50983;
+
+ANALYZE work_dlab.lab_hot;
 
 \echo '=== 1) Parent cohort size ==='
 SELECT count(*) AS n_hadm,

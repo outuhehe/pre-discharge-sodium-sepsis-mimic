@@ -16,18 +16,22 @@ WHERE itemid = 50983;
 
 DROP TABLE IF EXISTS work_dlab.adm_na;
 CREATE TABLE work_dlab.adm_na AS
-SELECT DISTINCT ON (t.hadm_id)
-       t.hadm_id,
-       l.valuenum  AS na_adm,
-       l.charttime AS na_adm_time
+SELECT t.hadm_id,
+       x.valuenum  AS na_adm,
+       x.charttime AS na_adm_time
 FROM work_dlab.t1_pf t
-JOIN work_dlab.panel p        ON p.hadm_id = t.hadm_id
-JOIN mimiciv_hosp.labevents l ON l.hadm_id = t.hadm_id
-WHERE l.valuenum IS NOT NULL
-  AND l.itemid = 50983
-  AND l.charttime >= p.admittime
-  AND l.charttime <= p.admittime + interval '24 hour'
-ORDER BY t.hadm_id, l.charttime, l.specimen_id;
+JOIN work_dlab.panel p ON p.hadm_id = t.hadm_id
+CROSS JOIN LATERAL (
+    SELECT l.valuenum, l.charttime, l.specimen_id
+    FROM work_dlab.lab_hot l
+    WHERE l.hadm_id = t.hadm_id
+      AND l.itemid = 50983
+      AND l.valuenum IS NOT NULL
+      AND l.charttime >= p.admittime
+      AND l.charttime <= p.admittime + interval '24 hour'
+    ORDER BY l.charttime, l.specimen_id
+    LIMIT 1
+) x;
 
 CREATE INDEX ix_admna_hadm ON work_dlab.adm_na (hadm_id);
 

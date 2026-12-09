@@ -69,15 +69,29 @@ if (!length(exposed_rows)) stop("no rows to shift, check the intersection of ban
 grid <- seq(-3, 1, by = 0.5)
 f_adj <- as.formula(paste("death30 ~ band +", paste(COVARS, collapse = " + ")))
 
+# Build the design matrix once per imputed dataset. The original loop called
+# glm() 180 times, which re-parsed the formula and rebuilt the same matrix at
+# every delta and every imputation. Only the hb column moves with delta.
+X_list <- vector("list", 20)
+y_list <- vector("list", 20)
+for (i in 1:20) {
+  di <- complete(imp, i)
+  X_list[[i]] <- model.matrix(f_adj, data = di)
+  y_list[[i]] <- di$death30
+}
+hb_col <- match("hb", colnames(X_list[[1]]))
+k <- match(paste0("band", BAND_EXPOSE), colnames(X_list[[1]]))
+
 res <- rbindlist(lapply(grid, function(d) {
   est <- lo <- hi <- numeric(20)
   for (i in 1:20) {
-    di <- complete(imp, i)
-    di$hb[exposed_rows] <- di$hb[exposed_rows] + d * sd_hb
-    m <- glm(f_adj, data = di, family = binomial)
-    b <- summary(m)$coefficients
-    k <- grep(paste0("^band", BAND_EXPOSE, "$"), rownames(b))
-    est[i] <- b[k, 1]; lo[i] <- b[k, 1] - 1.96 * b[k, 2]; hi[i] <- b[k, 1] + 1.96 * b[k, 2]
+    X <- X_list[[i]]
+    X[exposed_rows, hb_col] <- X[exposed_rows, hb_col] + d * sd_hb
+    m <- glm.fit(x = X, y = y_list[[i]], family = binomial())
+    b <- m$coefficients
+    # glm.fit does not return cov.unscaled; rebuild it from the QR decomposition.
+    se <- sqrt(diag(chol2inv(qr.R(m$qr))))[k]
+    est[i] <- b[k]; lo[i] <- b[k] - 1.96 * se; hi[i] <- b[k] + 1.96 * se
   }
   # Rubin rules: point estimate is the mean, variance includes within and between components
   qbar <- mean(est); ubar <- mean(((hi - lo) / (2 * 1.96))^2); bvar <- var(est)

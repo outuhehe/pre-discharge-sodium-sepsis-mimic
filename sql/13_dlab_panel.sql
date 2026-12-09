@@ -4,21 +4,23 @@ SET statement_timeout = '900s';
 
 DROP TABLE IF EXISTS work_dlab.adm_lab;
 CREATE TABLE work_dlab.adm_lab AS
-SELECT DISTINCT ON (b.hadm_id, l.itemid)
-       b.hadm_id, l.itemid, l.valuenum, l.charttime
+SELECT DISTINCT ON (b.hadm_id, v.itemid)
+       b.hadm_id, v.itemid, l.valuenum, l.charttime
 FROM work_dlab.base b
-JOIN mimiciv_hosp.labevents l ON l.hadm_id = b.hadm_id
+CROSS JOIN (VALUES (51222),(50912),(51301)) AS v(itemid)
+JOIN work_dlab.lab_hot l
+  ON l.hadm_id = b.hadm_id
+ AND l.itemid = v.itemid
 WHERE l.valuenum IS NOT NULL
-  AND l.itemid IN (51222, 50912, 51301)
   -- A-01 physiologic guard (same rule as dlab_01, 2026-12-07): out-of-range values set to missing, patients kept.
   --   adm_cr: 0 < v < 50 mg/dL. This table had four zero values; adm_cr previously took 0 as-is; adm_cr now has no downstream user.
   --   adm_hb: 2-25 g/dL (observed 2.1-21, nothing caught); adm_wbc: 0 < v < 500 (observed 0.1-572.5, upper bound is guard only).
-  AND (l.itemid <> 50912 OR (l.valuenum > 0   AND l.valuenum < 50))
-  AND (l.itemid <> 51222 OR (l.valuenum >= 2  AND l.valuenum <= 25))
-  AND (l.itemid <> 51301 OR (l.valuenum > 0   AND l.valuenum < 500))
+  AND (v.itemid <> 50912 OR (l.valuenum > 0   AND l.valuenum < 50))
+  AND (v.itemid <> 51222 OR (l.valuenum >= 2  AND l.valuenum <= 25))
+  AND (v.itemid <> 51301 OR (l.valuenum > 0   AND l.valuenum < 500))
   AND l.charttime >= b.admittime
   AND l.charttime <= b.admittime + interval '24 hour'
-ORDER BY b.hadm_id, l.itemid, l.charttime, l.specimen_id;
+ORDER BY b.hadm_id, v.itemid, l.charttime, l.specimen_id;
 
 DROP TABLE IF EXISTS work_dlab.panel;
 CREATE TABLE work_dlab.panel AS

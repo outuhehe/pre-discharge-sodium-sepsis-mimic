@@ -23,6 +23,7 @@ and cannot redistribute any.
 | `fig/` | 6 | Figures 1 to 3 as PNG and PDF, written by stages 57, 58 and 83 |
 | `figs/` | 9 | Figures 2, 4 and 5 sources, including the two Figure 2 panels and their merged version, written by stages 58, 64 and 65 |
 | `README.md` | 1 | overview, requirements, data access, run summary, documentation map |
+| `FOR_REVIEWERS.md` | 1 | reviewer entry point: no-data self-test and credentialed-database path |
 | `REPRODUCE.md` | 1 | reviewer checklist: prerequisites, run order, tolerances, troubleshooting |
 | `EXPECTED_RESULTS.md` | 1 | checkpoint values and checksums to compare against a rebuild |
 | `SAP.md` | 1 | statistical analysis plan fixed before the models were fitted |
@@ -54,8 +55,8 @@ and cannot redistribute any.
 
 ## Volume and offline library
 
-`env/rlib.zip` is the complete Windows x86-64 library for R 4.6.1, the same 119
-packages as `env/renv.lock` plus their compiled DLLs. It is most of the archive
+`env/rlib.zip` is the Windows x86-64 library for R 4.6.1, matching the 120
+packages in `env/renv.lock` plus their compiled DLLs. It is most of the archive
 volume, so two copies are built. `Additional_file_3_Code_B86.zip` is the code and
 documentation without it; `Additional_file_3_full.zip` adds the library for a
 reader who wants no network at all.
@@ -71,7 +72,8 @@ lacks the locked packages; neither is claimed as verified.
 Six concept tables are read from the MIMIC Code Repository at commit
 `303d26c623dcc9c49cc0f204468d4acc2f063797` and must sit in `mimiciv_derived`.
 `kdigo_stages` must also exist in `regen_derived`, because stages 37 and 38 read
-that schema name:
+that schema name. Stage 8 creates it automatically when it is absent; this DDL is
+the manual fallback:
 
 ```
 CREATE SCHEMA IF NOT EXISTS regen_derived;

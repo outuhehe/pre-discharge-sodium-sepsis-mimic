@@ -121,7 +121,7 @@ No prediction model, no risk score, no threshold, no treatment effect. The DCA i
 | 2026-12-07 | Reverse selection order quantified (7,010 of 18,467 patients would move) but the cohort not rebuilt | B-31 answered as a bound; no estimate changes |
 | 2026-12-07 | Delta adjustment added as S16 after the audit, labelled post hoc | D-04 closed; 142-145 ranges 1.422 to 1.491, no interval reaches unity |
 | 2026-12-07 | Complete-case exit added as step 6 of the flow diagram | D-11 closed; figure, Methods and Table S9 now share one count |
-| 2026-12-07 | Environment pinned in `env/renv.lock` (119 packages, R 4.6.1) after the manuscript froze | A-24 closed; no estimate touched, lock versions equal the library that produced them |
+| 2026-12-07 | Environment pinned in `env/renv.lock` (120 packages, R 4.6.1; cowplot 1.2.0 added in the 2026-12-09 one-click pass) after the manuscript froze | A-24 closed; no estimate touched, lock versions equal the library that produced them |
 | 2026-12-07 | Synthetic panel added in `synth/` to exercise the R stages without a credential | A-20 closed; demonstrates the code path only, no claim about the estimate |
 
 ## 10. Amendments after the first draft

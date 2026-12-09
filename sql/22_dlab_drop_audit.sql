@@ -3,7 +3,8 @@
 --   (1) where negative values (min = -19) come from: what records have peak < discharge sodium
 --   (2) whether the time ordering of peak and discharge sodium holds
 --   (3) whether the mortality direction across drop strata within 142-145 is actually driven by peak
--- Discipline: single join plus window functions, no correlated subquery scanning labevents row by row
+-- Discipline: single join to the stage 10 hot slice, no correlated subquery
+-- scanning labevents row by row
 SET statement_timeout = '1800s';
 
 DROP TABLE IF EXISTS work_dlab.na_peak2;
@@ -13,7 +14,7 @@ WITH pk AS (
            ROW_NUMBER() OVER (PARTITION BY l.hadm_id
                               ORDER BY l.valuenum DESC, l.charttime DESC, l.specimen_id DESC) AS rn
     FROM work_dlab.panel p
-    JOIN mimiciv_hosp.labevents l ON l.hadm_id = p.hadm_id
+    JOIN work_dlab.lab_hot l ON l.hadm_id = p.hadm_id
     WHERE p.sepsis3
       AND p.discharge_location <> 'HOSPICE'
       AND l.itemid = 50983

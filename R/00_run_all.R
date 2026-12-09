@@ -43,9 +43,9 @@ S <- list(
   list(stage = 20, kind = "sql", script = "sql/20_dlab_drop.sql",            db = "mimic"),
   list(stage = 21, kind = "sql", script = "sql/21_dlab_panel_first.sql",     db = "mimic"),
   list(stage = 22, kind = "sql", script = "sql/22_dlab_drop_audit.sql",      db = "mimic"),
+  list(stage = 25, kind = "sql", script = "sql/25_dlab_panel_all.sql",       db = "mimic"),
   list(stage = 23, kind = "sql", script = "sql/23_dlab_export.sql",          db = "mimic"),
   list(stage = 24, kind = "sql", script = "sql/24_dlab_home_low.sql",        db = "mimic"),
-  list(stage = 25, kind = "sql", script = "sql/25_dlab_panel_all.sql",       db = "mimic"),
   list(stage = 26, kind = "sql", script = "sql/26_dlab_flow.sql",            db = "mimic"),
   list(stage = 27, kind = "sql", script = "sql/27_dlab_adm_na.sql",          db = "mimic"),
   list(stage = 28, kind = "sql", script = "sql/28_dlab_methods.sql",         db = "mimic"),
@@ -53,9 +53,9 @@ S <- list(
   list(stage = 30, kind = "sql", script = "sql/30_dlab_died38.sql",          db = "mimic"),
   list(stage = 31, kind = "sql", script = "sql/31_dlab_flow.sql",            db = "mimic"),
   list(stage = 32, kind = "sql", script = "sql/32_dlab_aux_exports.sql",     db = "mimic"),
+  list(stage = 35, kind = "sql", script = "sql/35_e1_build_eicu.sql",           db = "eicu"),
   list(stage = 33, kind = "sql", script = "sql/33_dlab_eicu_export.sql",    db = "eicu"),
   list(stage = 34, kind = "sql", script = "sql/34_dlab_itemid_crosscheck.sql", db = "mimic"),
-  list(stage = 35, kind = "sql", script = "sql/35_e1_build_eicu.sql",           db = "eicu"),
   # B-20 (2026-12-07): how many sodium records carry text in value but a null valuenum; depends on work_dlab.base only
   list(stage = 36, kind = "sql", script = "sql/36_dlab_null_valuenum.sql",   db = "mimic"),
   # B-27 (2026-12-07): Figure 3 must be rebuildable inside the package. Rebuild both akifix panels from the corrected

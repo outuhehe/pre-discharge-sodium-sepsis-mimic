@@ -48,9 +48,11 @@ set "R_PROFILE_USER=%PROJ%\env\Rprofile_pkg.R"
 
 rem ---- locate Rscript -------------------------------------------------
 set "RS=%RSCRIPT%"
-if not defined RS for %%I in (Rscript.exe) do if not defined RS set "RS=%%~$PATH:I"
+if not defined RS if exist "%LOCALAPPDATA%\R\R-4.6.1\bin\Rscript.exe" set "RS=%LOCALAPPDATA%\R\R-4.6.1\bin\Rscript.exe"
+if not defined RS if exist "%LOCALAPPDATA%\R\R-4.6.1\bin\x64\Rscript.exe" set "RS=%LOCALAPPDATA%\R\R-4.6.1\bin\x64\Rscript.exe"
 if not defined RS if exist "%ProgramFiles%\R\R-4.6.1\bin\Rscript.exe" set "RS=%ProgramFiles%\R\R-4.6.1\bin\Rscript.exe"
 if not defined RS if exist "%ProgramFiles%\R\R-4.6.1\bin\x64\Rscript.exe" set "RS=%ProgramFiles%\R\R-4.6.1\bin\x64\Rscript.exe"
+if not defined RS for %%I in (Rscript.exe) do if not defined RS set "RS=%%~$PATH:I"
 if not defined RS (
   echo [error] Rscript not found. Install R 4.6.1 or set RSCRIPT to its full path.
   exit /b 2
@@ -113,6 +115,7 @@ goto done
 
 :full
 if not defined PSQL for %%D in (17 16 18 15) do if not defined PSQL if exist "%ProgramFiles%\PostgreSQL\%%D\bin\psql.exe" set "PSQL=%ProgramFiles%\PostgreSQL\%%D\bin\psql.exe"
+if not defined PSQL if exist "D:\Physionet\postgresql\pgsql\bin\psql.exe" set "PSQL=D:\Physionet\postgresql\pgsql\bin\psql.exe"
 where psql >nul 2>nul
 if errorlevel 1 if not defined PSQL (
   echo [error] psql not found on PATH and PSQL is not set.

@@ -1,7 +1,46 @@
 B86 code verification, 2026-12-09
 
-run.bat full: 74 of 74 stages passed, exit code 0. PostgreSQL 17 cluster at D:\data, port 5431, databases mimic and eicu.
-stage 87: manuscript ms\Yang_sodium_BMC_Public_Health_B86.md; refit rows 20; checked 7; [PASS] manuscript numbers match out/refit_primary.csv.
-stage 89: [R] 56 files, 0 failed; [Python] 5 files, 0 failed; [SQL] 34 files, 0 unbalanced, 0 without a closing semicolon; [PASS] R 56 / Python 5 / SQL 34 all pass. sqlfluff reports 30 style findings in out/sql_lint.txt; they do not fail the stage.
+Scope: one uninterrupted clean-room run, not a resume and not a run against
+pre-built work schemas. Before starting, work_dlab, regen_derived and
+work_eicu_na were dropped. The launcher was called with only PGPASSWORD and
+PGUSER set; RSCRIPT and PSQL were left empty so the launcher had to find its
+own R 4.6.1 and psql.
 
-stage 87 was patched during this run: it now accepts both hyphen and 'to' interval wording. Before the patch it failed on C: ref 139-141, no disposition / 142-145 because the manuscript prints 1.48 (1.18 to 1.86), while the checker only matched 1.48 (1.18-1.86).
+run.bat demo: 13 of 13 assertions passed, exit code 0, no database read.
+run.bat check: R 4.6.1 / lock 4.6.1 PASS; 120 / 120 packages present, 0 missing,
+0 version mismatch; encoding check 112 strict files and 14 doc files PASS.
+run.bat full: 74 of 74 stages passed in one invocation, exit code 0. Stage 89
+reported R 57 files / Python 5 files / SQL 34 files, 0 failed. Elapsed 8 min
+32 s on this laptop. Stage 10 builds work_dlab.lab_hot (20,971,592 rows) once;
+stages 13, 20, 22, 27, 28, 36 and 61 then take 1.8, 1.8, 0.8, 0.8, 1.2, 1.7
+and 0.6 s. R stage 63 takes 24.3 s.
+
+Clean-room evidence:
+- stage 8 found no regen_derived.kdigo_stages and created it from
+  mimiciv_derived.kdigo_stages: 5,099,899 rows, NOTICE in
+  out/08_prereq_mimic.txt.
+- stage 10 created the absent work_dlab schema before its first table, and built
+  work_dlab.lab_hot (20,971,592 rows) from the five hot lab itemids. The slice
+  carries valueuom so stage 28 can filter sodium units without touching
+  labevents.
+- stage 35 created the absent work_eicu_na schema before stage 33 exported it.
+- stage 25 ran before stage 23, so work_dlab.t1_pa existed when 23 exported it.
+- no stage was skipped, repeated or run out of order to work around a missing
+  object.
+
+stage 87: manuscript ms\Yang_sodium_BMC_Public_Health_B86.md; refit rows 20;
+checked 7; [PASS] manuscript numbers match out/refit_primary.csv.
+out/manifest.csv: 36 entries; python py/88_make_manifest.py --check reports
+missing 0, drifted 0.
+
+stage 87 accepts both hyphen and 'to' interval wording. Before that patch it
+failed on "ref 139-141, no disposition / 142-145" because the manuscript prints
+1.48 (1.18 to 1.86), while the checker only matched 1.48 (1.18-1.86).
+
+Dependency corrections made for this run:
+- cowplot 1.2.0 was missing from env/renv.lock although stage 57 loads it. It is
+  now recorded in the lock and installed; the lock and library both hold 120
+  packages.
+- py/58_merge_fig2.py needs Pillow, but it is an optional figure compositor, not
+  one of the four staged Python scripts. requirements.txt names Pillow 13.0.0
+  as optional; the staged chain still uses the standard library only.

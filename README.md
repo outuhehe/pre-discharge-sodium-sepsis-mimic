@@ -12,9 +12,10 @@ the PhysioNet data use agreement.
 The chain is 74 stages: 32 SQL stages, 38 R stages and 4 Python stages. It rebuilds
 the cohort from the credentialed databases, refits the primary and secondary models,
 redraws the tables and figures, and then checks every number printed in the
-manuscript against the output it came from. A reader who wants the shortest path
-from the archive to the headline numbers should open `REPRODUCE.md`; a reader who
-wants the acceptance values should open `EXPECTED_RESULTS.md`.
+manuscript against the output it came from. Reviewers without PhysioNet credentials
+should open `FOR_REVIEWERS.md` first; a reader who wants the shortest path from the
+archive to the headline numbers should open `REPRODUCE.md`; a reader who wants the
+acceptance values should open `EXPECTED_RESULTS.md`.
 
 ## Manuscript and package record
 
@@ -67,6 +68,7 @@ fig/        Figures 1 to 3 as PNG and PDF, written by stages 57, 58 and 83
 figs/       Figures 4 and 5 as PNG and PDF, written by stages 64 and 65
 
 README.md              this file: overview, requirements, data access, run summary
+FOR_REVIEWERS.md       reviewer entry point: no-data and credentialed-data paths
 REPRODUCE.md           reviewer checklist: prerequisites, run order, tolerances
 EXPECTED_RESULTS.md    aggregate checkpoints to compare against a rebuild
 PACKAGE_INFO.md        inventory of the archive, exclusions and traceability
@@ -101,22 +103,22 @@ stages because it counts measurements from panels those stages have written.
 
 | Component | Version | Notes |
 |---|---|---|
-| R | 4.6.1 | 119 packages pinned in `env/renv.lock`; `sessionInfo.txt` records the session of record |
-| PostgreSQL | 17 | client `psql` on `PATH`, or set `PSQL` to its full path |
-| Python | 3.9 or newer | standard library only for all four `py/*.py` scripts |
+| R | 4.6.1 | 120 packages pinned in `env/renv.lock`; `sessionInfo.txt` records the session of record |
+| PostgreSQL | 17 | client `psql` on `PATH`, or set `PSQL`; `run.bat` also checks the common install paths |
+| Python | 3.9 or newer | standard library only for the four staged `py/*.py` scripts; the optional `py/58_merge_fig2.py` needs Pillow |
 | LibreOffice | any | optional, only to rebuild the PDF from the docx |
 
-Direct R dependencies are `cmprsk`, `data.table`, `ggplot2`, `Hmisc`, `lme4`,
-`lmtest`, `mice`, `pROC`, `rms`, `sandwich`, `survival` and `tableone`. R 4.6.1
-or later is required; the lock file pins the exact versions used for the frozen
-run. Windows readers can run without network by unpacking `env/rlib.zip` and using
+Direct R dependencies are `cmprsk`, `cowplot`, `data.table`, `ggplot2`, `Hmisc`,
+`lme4`, `lmtest`, `mice`, `pROC`, `rms`, `sandwich`, `survival` and `tableone`.
+R 4.6.1 or later is required; the lock file pins the exact versions used for the
+frozen run. Windows readers can run without network by unpacking `env/rlib.zip` and using
 `run.bat offline`. Linux and macOS readers restore packages with
 `renv::restore()` against `env/renv.lock`, or use `env/Dockerfile`; the Docker
 image has not been built or tested anywhere, so it is provided as a starting point
 rather than as a verified path.
 
 Disk and time: the two source databases need roughly 180 GB on disk; a full run
-takes about 6 minutes once the data are loaded. The demo takes about 5 seconds.
+takes about 9-15 minutes once the data are loaded. The demo takes about 5 seconds.
 
 ## Data access
 
@@ -172,7 +174,7 @@ table.
 |---|---|---|
 | `run.bat demo` or `bash run.sh demo` | R only | synthetic end-to-end self-test, 13 assertions, about 5 seconds |
 | `run.bat check` | R only | compares the local library with `env/renv.lock` |
-| `run.bat full` | psql, MIMIC-IV v3.1 and eICU-CRD v2.0 | all 74 stages, about 6 minutes |
+| `run.bat full` | psql, MIMIC-IV v3.1 and eICU-CRD v2.0 | all 74 stages, about 9-15 minutes |
 | `run.bat skipdb` | the panels already under `out/` | R and Python stages only |
 | `run.bat offline` | the unpacked library under `env/rlib` | `skipdb` with the bundled library |
 | `run.bat dry`, `run.bat list` | R only | print the commands, or list the stages |
@@ -228,18 +230,25 @@ section 6 names them.
 
 ## Verification performed
 
-The package was run in a clean extract on a Windows 11 machine with R 4.6.1 and
-PostgreSQL 17, against a local MIMIC-IV v3.1 and eICU-CRD v2.0 load:
+The package was run on a Windows 11 machine with R 4.6.1 and PostgreSQL 17,
+against a local MIMIC-IV v3.1 and eICU-CRD v2.0 load. The acceptance run started
+after `work_dlab`, `regen_derived` and `work_eicu_na` were dropped, and the
+launcher was given only `PGPASSWORD` and `PGUSER`; it found R 4.6.1 and `psql`
+itself. One uninterrupted `run.bat full` was used, not a resume:
 
-- `run.bat full`: 74 of 74 stages passed, exit code 0;
+- `run.bat full`: 74 of 74 stages passed, exit code 0, 8 min 32 s;
+- stage 8 created `regen_derived.kdigo_stages` (5,099,899 rows); stage 10 created
+  `work_dlab` and `work_dlab.lab_hot` (20,971,592 rows); stage 35 created
+  `work_eicu_na`;
 - `run.bat demo`: 13 of 13 assertions passed;
+- `run.bat check`: R 4.6.1 / lock 4.6.1 PASS; 120 / 120 packages, 0 missing,
+  0 version mismatch;
 - `sha256sum -c SHA256SUMS.txt`: 0 mismatches on the freshly extracted archive,
   before any stage runs. A run rewrites some delivered figures; PDF and PNG files
   carry device timestamps, so their bytes and hashes will differ afterwards;
 - stage 87: `[PASS] manuscript numbers match out/refit_primary.csv`;
-- stage 89: `[PASS] R 56 / Python 5 / SQL 34`;
-- stages 64 and 65 rewrote `figs/fig4_km_mortality.png` and
-  `figs/fig5_sensitivity_forest.png` in place;
+- stage 89: `[PASS] R 57 / Python 5 / SQL 34`;
+- `py/88_make_manifest.py --check`: 36 entries, 0 missing, 0 drifted;
 - `out/refit_primary.csv` retained the sha256 above after the run.
 
 This is a single-machine verification. Cross-version reproducibility, a second R

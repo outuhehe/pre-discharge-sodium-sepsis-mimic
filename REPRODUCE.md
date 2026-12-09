@@ -24,7 +24,7 @@ Both databases are credentialed. The package contains no data and cannot.
 
 | Database | Release | Schema the code reads | Load with |
 |---|---|---|---|
-| `mimic` | MIMIC-IV v3.1 | `mimiciv_hosp`, `mimiciv_icu`, `mimiciv_derived`, `regen_derived` | `mimic-code/mimic-iv/buildmimic/postgres` (`create.sql`, then `load.sql`) |
+| `mimic` | MIMIC-IV v3.1 | `mimiciv_hosp`, `mimiciv_icu`, `mimiciv_derived`; stage 8 creates `regen_derived` | `mimic-code/mimic-iv/buildmimic/postgres` (`create.sql`, then `load.sql`) |
 | `eicu` | eICU-CRD v2.0 | `eicu_crd` | `mimic-code/eicu-code/buildmimic/postgres` |
 
 The names above are literal in the SQL files. Load the data under those names, or
@@ -50,7 +50,7 @@ Repository at commit `303d26c623dcc9c49cc0f204468d4acc2f063797`
 sepsis3  kdigo_stages  charlson  ventilation  rrt  vasoactive_agent
 ```
 
-They must exist in two schemas, and this is the step most likely to be skipped:
+They must exist in two schemas. Stage 8 now creates `regen_derived.kdigo_stages` automatically when `mimiciv_derived.kdigo_stages` is present; the DDL under item 2 is the manual fallback. If stage 8 still names `regen_derived.kdigo_stages` in its error, the source table in `mimiciv_derived` is missing or not readable.
 
 1. `mimiciv_derived` holds all six. `mimic-code`'s `postgres-make-concepts.sql`
    builds them there by default.
@@ -87,9 +87,9 @@ Stage 9 does the same for the four eICU tables.
 
 | Component | Version | Notes |
 |---|---|---|
-| R | 4.6.1 | 119 packages pinned in `env/renv.lock`; `renv::restore()` needs network once |
-| PostgreSQL client | 17 | `psql` on `PATH`, or set `PSQL` to its full path |
-| Python | 3.9 or newer | standard library only for all four `py/*.py` scripts |
+| R | 4.6.1 | 120 packages pinned in `env/renv.lock`; `renv::restore()` needs network once |
+| PostgreSQL client | 17 | `psql` on `PATH`, or set `PSQL`; `run.bat` also checks the common install paths |
+| Python | 3.9 or newer | standard library only for the four staged `py/*.py` scripts; the optional `py/58_merge_fig2.py` needs Pillow 13.0.0 |
 | LibreOffice | any | optional, only to rebuild the PDF from the docx |
 
 Windows readers can run fully offline: unpack `env/rlib.zip` (Windows x86-64 only),
@@ -99,22 +99,28 @@ then `run.bat offline`. Linux and macOS use `renv::restore()` or `env/Dockerfile
 
 ```
 run.bat demo        # 13 assertions, no data, about 5 seconds
-run.bat full        # 74 stages, about 6 minutes once the data are in place
+run.bat full        # 74 stages, about 9-15 minutes once the data are in place
 ```
 
-`run.sh` takes the same modes. Set connection overrides before calling:
-
-Every script carries its stage number, so the file names sort into the run order:
-SQL stages 8 to 38, R stages 40 to 48 and 51 to 60, SQL stage 61, R stages 63 to
-65 and 67, Python stage 69, R stages 72 to 86, Python stage 87, R stage 90, and
-Python stages 88 and 89. `STAGE_INDEX.csv` holds the same 74 stages as a table
-(stage, kind, script, database), and `R/00_run_all.R` is the authority behind both.
+`run.sh` takes the same modes. Connection overrides can be set before calling:
 
 ```
 PGHOST PGPORT PGUSER PGPASSWORD PSQL RSCRIPT
 ```
 
-Defaults are `127.0.0.1`, `5431`, `postgres`, `postgres`, `psql`.
+Defaults are `127.0.0.1`, `5431`, `postgres`, `postgres`, `psql`. `run.bat` also
+looks for R 4.6.1 under `%LOCALAPPDATA%\R` and `%ProgramFiles%\R`, and for `psql`
+under `%ProgramFiles%\PostgreSQL` and `D:\Physionet\postgresql`, so a standard
+install needs neither `RSCRIPT` nor `PSQL`.
+
+Every script carries a stage number, but the run order is the order in
+`R/00_run_all.R`, not numeric order. Stage 25 builds `work_dlab.t1_pa` before stage
+23 exports it, and stage 35 builds `work_eicu_na.cohort` before stage 33 exports it.
+The rest is: SQL stages 8 to 38, R stages 40 to 48 and 51 to 60, SQL stage 61, R
+stages 63 to 65 and 67, Python stage 69, R stages 72 to 86, Python stage 87, R stage
+90, and Python stages 88 and 89. `STAGE_INDEX.csv` holds the same 74 stages as a
+table (stage, kind, script, database), and `R/00_run_all.R` is the authority behind
+both.
 
 Both launchers `cd` to the package root before doing anything, and the R controller
 does the same, because the SQL stages write with relative paths (`out/...`). Starting

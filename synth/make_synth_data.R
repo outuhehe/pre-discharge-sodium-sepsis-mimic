@@ -16,8 +16,8 @@
 suppressPackageStartupMessages(library(data.table))
 
 # ---- planted effects (log-OR scale; editing here edits the truth of the demo data) ----
-# band effects use 139-141 as the reference
-BAND_LOGOR <- c("<136" = 0.35, "136-138" = 0.15, "139-141" = 0.00,
+# band effects use 138-141 as the reference
+BAND_LOGOR <- c("<136" = 0.35, "136-137" = 0.15, "138-141" = 0.00,
                 "142-145" = 0.55, ">145" = 0.85)
 # continuous covariates get a per-1-SD effect, so unit differences cannot push the linear predictor to extremes
 COV_BETA <- c(age_z = 0.30, charlson_z = 0.25, sofa_z = 0.30,
@@ -62,7 +62,7 @@ careunit_group <- function(x) {
 }
 
 make_synth_panel <- function(n = 12000L, seed = 20261207L,
-                             band_levels = c("<136", "136-138", "139-141",
+                             band_levels = c("<136", "136-137", "138-141",
                                              "142-145", ">145"),
                              target_rate = 0.06,
                              schema = read_schema()) {
@@ -95,12 +95,12 @@ make_synth_panel <- function(n = 12000L, seed = 20261207L,
   )
 
   # na: shift in the same direction as the real panel (lower for low sodium, higher above 145)
-  na_shift <- c("<136" = -8, "136-138" = -3, "139-141" = 0,
+  na_shift <- c("<136" = -8, "136-137" = -3, "138-141" = 0,
                 "142-145" = 2.5, ">145" = 6)
   dt[, na := round(140 + na_shift[as.character(band)] + stats::rnorm(n, 0, 3.2))]
-  dt[band == "139-141", na := pmin(pmax(na, 139L), 141L)]
+  dt[band == "138-141", na := pmin(pmax(na, 139L), 141L)]
   dt[band == "142-145", na := pmin(pmax(na, 142L), 145L)]
-  dt[band == "136-138", na := pmin(pmax(na, 136L), 138L)]
+  dt[band == "136-137", na := pmin(pmax(na, 136L), 138L)]
   dt[band == "<136",    na := pmin(na, 135L)]
   dt[band == ">145",    na := pmax(na, 146L)]
 

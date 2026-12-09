@@ -14,19 +14,15 @@ GROUP BY itemid, label, fluid, category
 ORDER BY itemid;
 
 \echo '=== 1. Build na_hosp ==='
+-- Sodium values come from the stage 10 hot slice; the partial index on
+-- itemid = 50983 carries hadm_id, charttime, valuenum and valueuom.
 DROP TABLE IF EXISTS work_dlab.na_hosp;
 CREATE TABLE work_dlab.na_hosp AS
-WITH na_item AS (
-    SELECT itemid
-    FROM mimiciv_hosp.d_labitems
-    WHERE itemid = 50983
-      AND label = 'Sodium' AND fluid = 'Blood' AND category = 'Chemistry'
-),
-na AS (
+WITH na AS (
     SELECT le.hadm_id, le.valuenum, le.charttime
-    FROM mimiciv_hosp.labevents le
-    JOIN na_item i ON i.itemid = le.itemid
-    WHERE le.valuenum BETWEEN 90 AND 190
+    FROM work_dlab.lab_hot le
+    WHERE le.itemid = 50983
+      AND le.valuenum BETWEEN 90 AND 190
       AND lower(le.valueuom) IN ('meq/l', 'mmol/l')
 ),
 agg AS (

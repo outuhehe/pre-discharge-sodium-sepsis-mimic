@@ -11,6 +11,20 @@
 -- them otherwise gets a bare "relation does not exist" twenty stages later.
 -- See REPRODUCE.md section 2 for the import commands and the mimic-code commit.
 
+SET statement_timeout = '1800s';
+
+\echo '=== Bootstrap: regen_derived.kdigo_stages ==='
+DO $$
+BEGIN
+  IF to_regclass('mimiciv_derived.kdigo_stages') IS NOT NULL
+     AND to_regclass('regen_derived.kdigo_stages') IS NULL THEN
+    EXECUTE 'CREATE SCHEMA IF NOT EXISTS regen_derived';
+    EXECUTE 'CREATE TABLE regen_derived.kdigo_stages AS SELECT * FROM mimiciv_derived.kdigo_stages';
+    EXECUTE 'ANALYZE regen_derived.kdigo_stages';
+    RAISE NOTICE 'created regen_derived.kdigo_stages from mimiciv_derived';
+  END IF;
+END $$;
+
 \echo '=== Prerequisite check: mimic database ==='
 
 DO $$
