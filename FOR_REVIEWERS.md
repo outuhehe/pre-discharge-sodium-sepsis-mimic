@@ -6,7 +6,7 @@ below depend on whether you have PhysioNet credentials for those databases.
 
 ## 1. No PhysioNet credentials
 
-You cannot run the 74-stage full chain. Run the no-data self-test:
+You cannot run the 73-stage full chain. Run the no-data self-test:
 
 ```
 run.bat demo
@@ -26,7 +26,7 @@ Then inspect these files in the archive:
 
 Prerequisites:
 
-- R 4.6.1 with the 120 packages in `env/renv.lock`
+- R 4.5 or newer with the 119 packages pinned in `env/renv.lock`
 - PostgreSQL 17 client, `psql` available
 - MIMIC-IV v3.1 loaded in database `mimic` and eICU-CRD v2.0 loaded in database `eicu`
 - the six concept tables listed in `REPRODUCE.md` section 2
@@ -42,11 +42,11 @@ run.bat full
 
 Expected:
 
-- `run.bat check`: PASS, 120 / 120 packages present, 0 missing, 0 version mismatch
-- `run.bat full`: `== all passed: 74 stage(s) ==`, exit code 0
+- `run.bat check`: PASS, 119 / 119 packages present, 0 missing, 0 version mismatch
+- `run.bat full`: `== all passed: 73 stage(s) ==`, exit code 0
 - `out/87_verify_outputs.txt`: `[PASS] manuscript numbers match out/refit_primary.csv`
 
-On a local PostgreSQL load the full chain takes about 6 to 15 minutes, depending
+On a local PostgreSQL load the full chain takes about 5 to 12 minutes, depending
 on disk speed and database cache. The clean-room record is in `VERIFICATION_B86.txt`.
 
 ## 3. What to compare
@@ -57,8 +57,8 @@ stage times differ between machines. Compare the numbers against
 
 - `out/refit_primary.csv`:
   `32B40CDF4453A1E3F5286DB5DCE0A8E795A28DBAE16C8454B43AFA7948784DE1`
-- `out/r52_hb_delta.csv`:
-  `BF9C28F96361CE632103958EABDD38150AFCE375D84EA5FE712E6410709F0F98`
+- `out/table3_eicu.csv`:
+  `C05503A980AD139C037EA9C3BA782889909518E1365EAB352F68A861F2D3043B`
 
 ## 4. Full checklist
 
@@ -66,5 +66,5 @@ stage times differ between machines. Compare the numbers against
 run order, tolerances, known boundaries and troubleshooting. `README.md` gives
 the package overview and data access routes. `PACKAGE_INFO.md` is the inventory.
 
-Contact: Qi Yang, MD, Department of Critical Care Medicine, Neijiang Hospital of
+Contact: Qi Yang, MM, Department of Critical Care Medicine, Neijiang Hospital of
 Traditional Chinese Medicine, Neijiang, Sichuan, China. Email 1451559143@qq.com.

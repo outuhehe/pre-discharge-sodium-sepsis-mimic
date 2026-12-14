@@ -13,7 +13,7 @@ SELECT DISTINCT ON (b.hadm_id, l.itemid)
        l.valueuom,
        l.charttime
 FROM work_dlab.base b
-JOIN mimiciv_hosp.labevents l ON l.hadm_id = b.hadm_id
+JOIN work_dlab.lab_slice l ON l.hadm_id = b.hadm_id
 WHERE l.valuenum IS NOT NULL
   AND l.itemid IN (50983, 50902, 50882, 50868, 50862, 50912, 51244, 51245,
                    51222, 50863, 50927, 50861, 50885, 51301, 51265, 51256,

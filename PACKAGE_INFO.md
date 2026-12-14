@@ -2,52 +2,65 @@
 
 Code package for the manuscript "Pre-discharge sodium in the upper reference range
 and 30-day post-discharge or 28-day in-hospital mortality among sepsis survivors: a MIMIC-IV and eICU-CRD cohort study".
-Frozen 2026-12-09 against manuscript v32_B86 (round B86), BMC Public Health
-submission, shipped as Additional file 3. The archive holds code, documentation,
-the manuscript markdown and the delivered figure files. It holds no patient data
-and cannot redistribute any.
+Frozen 2026-12-09 against manuscript v32_B86 (round B86); the v23 revision
+(2026-12-11) replaced bootstrap incremental intervals with DeLong tests, and round
+B86.5 (2026-12-14) made every chain path package-relative and refreshed this
+documentation set. BMC Public Health submission, shipped as Additional file 3.
+The archive holds code, documentation, the manuscript markdown and the delivered
+figure files. It holds no patient data and cannot redistribute any.
 
 ## File inventory
 
 | Path | Files | Content |
 |---|---|---|
-| `sql/` | 34 | cohort build from MIMIC-IV v3.1, eICU-CRD v2.0 export, item codes, flow counts |
-| `R/` | 48 | analysis, tables, figures, sensitivity, multiple imputation, DCA |
-| `py/` | 5 | syntax check, data dictionary, export manifest, output verification |
+| `sql/` | 35 | cohort build from MIMIC-IV v3.1, eICU-CRD v2.0 export, item codes, flow counts, schema adapter |
+| `R/` | 48 | analysis, tables, figures, sensitivity, multiple imputation, DCA, colour figures; includes 00_config/00_run_all and the legacy scripts named in REPRODUCE.md section 7 |
+| `py/` | 7 | syntax check, data dictionary, export manifest, output verification, two colour-figure helpers |
 | `synth/` | 7 | synthetic demo that runs the model code without credentialed data |
 | `env/` | 15 | renv lock, package versions, ASCII check, Dockerfile and the lock metadata; no bundled library is shipped in this archive |
 | `tests/` | 2 | testthat checks on the panel builder |
 | `ms/` | 1 | the manuscript markdown under the submission name, so the number check runs out of the box |
-| `docs/` | 5 | variable dictionary, manuscript-to-code map, laboratory code lists, Figure 5 display rows |
+| `docs/` | 4 | variable dictionary, manuscript-to-code map, laboratory code lists, Figure 5 display rows |
 | `data/` | 1 | a note only: no patient data are shipped, `out/` is created at run time |
-| `fig/` | 6 | Figures 1 to 3 as PNG and PDF, written by stages 57, 58 and 83 |
-| `figs/` | 9 | Figures 2, 4 and 5 sources, including the two Figure 2 panels and their merged version, written by stages 58, 64 and 65 |
+| `figs/v22/` | 6 | the delivered colour Figures 1 to 6 as PNG |
+| `figs_supp/` | 4 | supplementary Figures S1 and S2 as PNG and PDF, frozen pre-v23 draws |
+| `out/` | 4 | aggregate checkpoints only: `refit_primary.csv`, `table3_eicu.csv`, `table3_eicu.md`, `sql_lint.txt` |
 | `README.md` | 1 | overview, requirements, data access, run summary, documentation map |
-| `FOR_REVIEWERS.md` | 1 | reviewer entry point: no-data self-test and credentialed-database path |
 | `REPRODUCE.md` | 1 | reviewer checklist: prerequisites, run order, tolerances, troubleshooting |
 | `EXPECTED_RESULTS.md` | 1 | checkpoint values and checksums to compare against a rebuild |
 | `SAP.md` | 1 | statistical analysis plan fixed before the models were fitted |
-| `DATA_AVAILABILITY.md` | 1 | database access and redistribution rules |
+| `DATA_AVAILABILITY.md` | 1 | database access conditions and redistribution rules |
 | `SECURITY_AND_PRIVACY.md` | 1 | included and excluded material, safe-use rules |
 | `CITATION.cff` | 1 | citation metadata for the code |
 | `CHANGELOG.md` | 1 | packaging rounds after the analysis freeze |
+| `PACKAGE_INFO.md` | 1 | this inventory |
+| `SLIM_COPY.txt` | 1 | what the slim archive is and is not |
+| `VERIFICATION_B86.txt` | 1 | verification record of the frozen run |
+| `LICENSE` | 1 | MIT license for the code |
 | `requirements.txt` | 1 | Python requirement statement (standard library only) |
 | `.zenodo.json` | 1 | deposit metadata for a Zenodo archive |
 | `.gitignore` | 1 | ignore rules for a public repository copy |
+| `.sqlfluff` | 1 | SQL lint configuration |
 | `sodium_sepsis_mimic.Rproj` | 1 | RStudio project file for the package root |
 | `.gitattributes` | 1 | line-ending rules for a public repository copy |
 | `sessionInfo.txt` | 1 | R session and package versions of record |
-| `STAGE_INDEX.csv` | 1 | stage, kind, script and database for all 74 active stages |
-| `CODE_MANIFEST.csv` | 1 | per-file bytes, lines, sha256, purpose |
+| `STAGE_INDEX.csv` | 1 | stage, kind, script and database for all 73 active stages |
+| `CODE_MANIFEST.csv` | 1 | per-file bytes and sha256 for every shipped file |
 | `SHA256SUMS.txt` | 1 | checksum list, `sha256sum -c` compatible |
+| `run.bat`, `run.sh` | 2 | one-click launchers for Windows and Unix |
 
 ## What is not in the archive
 
-- `out/`: patient-level panels are not shipped. The aggregate checkpoint files are
-  included: `out/refit_primary.csv` and `out/table3_eicu.csv` / `.md`, the refit and
-  Table 3 outputs read by the checks, `out/sql_lint.txt`, the SQL lint report, and
-  the stage logs under `out/rerun_*.log`. These hold model estimates, lint findings
-  and console text, not patient rows.
+- Patient-level panels and exports (`out/t1_pf.*`, `out/na_hosp.csv`,
+  `out/e1_eicu_cohort.csv` and the like). Running the chain produces them locally;
+  the PhysioNet data use agreement forbids redistributing them.
+- Run logs and console captures (`out/run_all.log`, `out/console_*.log`,
+  `out/*.txt` stage logs). They are machine-specific evidence, not inputs; a fresh
+  run writes its own. The four aggregate checkpoints above are the only `out/`
+  files shipped.
+- The runtime figure directories `fig/`, `figs/` root and `color/`. Stages 57, 58,
+  62/83, 64, 65 and 981-987 create and fill them; the delivered copies live in
+  `figs/v22/` and `figs_supp/`.
 - The manuscript `.docx` and `.pdf`. The markdown source is shipped under `ms/` so
   the number check at stage 87 runs; the typeset files add nothing to reproduction.
 - The raw databases and their concept tables. `DATA_AVAILABILITY.md` gives the
@@ -55,8 +68,8 @@ and cannot redistribute any.
 
 ## Volume and offline library
 
-`env/rlib.zip` is the Windows x86-64 library for R 4.6.1, matching the 120
-packages in `env/renv.lock` plus their compiled DLLs. It is most of the archive
+`env/rlib.zip` is the complete Windows x86-64 library for R 4.6.1, the same 119
+packages as `env/renv.lock` plus their compiled DLLs. It is most of the archive
 volume, so two copies are built. `Additional_file_3_Code_B86.zip` is the code and
 documentation without it; `Additional_file_3_full.zip` adds the library for a
 reader who wants no network at all.
@@ -72,8 +85,7 @@ lacks the locked packages; neither is claimed as verified.
 Six concept tables are read from the MIMIC Code Repository at commit
 `303d26c623dcc9c49cc0f204468d4acc2f063797` and must sit in `mimiciv_derived`.
 `kdigo_stages` must also exist in `regen_derived`, because stages 37 and 38 read
-that schema name. Stage 8 creates it automatically when it is absent; this DDL is
-the manual fallback:
+that schema name:
 
 ```
 CREATE SCHEMA IF NOT EXISTS regen_derived;
@@ -123,14 +135,18 @@ in this order: `sql/x0_na_traj.sql`, `R/x1_na_traj.R`, `R/x2_na_traj_sens.R`. Th
 SQL stage writes `out/na96_traj.csv`, which the two R scripts read together with
 `out/base_aki.csv` (written by stage 32).
 
+`R/66_figS1_S2.R` (supplementary figures, legacy bootstrap input) and
+`R/95b_dehydration_interaction.R` (legacy interaction probe) are likewise outside
+the controller; REPRODUCE.md sections 4b and 7 state their status.
+
 ## Traceability
 
-`CODE_MANIFEST.csv` gives bytes, lines, sha256 and a purpose line for every file.
-`SHA256SUMS.txt` is the same set as a `sha256sum -c` list. The manuscript hashes
-are in the record table at the top of `README.md`; any edit to a script invalidates
+`CODE_MANIFEST.csv` gives bytes and sha256 for every shipped file.
+`SHA256SUMS.txt` is the same set as a `sha256sum -c` list. The manuscript hash
+is in the record table at the top of `README.md`; any edit to a script invalidates
 the mapping to the frozen numbers, and the checksum list makes that visible.
 
 ## Contact
 
-Qi Yang, MD, Department of Critical Care Medicine, Neijiang Hospital of
+Qi Yang, MM, Department of Critical Care Medicine, Neijiang Hospital of
 Traditional Chinese Medicine, Neijiang, Sichuan, China. Email 1451559143@qq.com.

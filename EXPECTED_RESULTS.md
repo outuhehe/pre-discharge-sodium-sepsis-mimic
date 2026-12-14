@@ -44,7 +44,7 @@ complete-case set of 16,694 patients and 782 deaths.
 | Hospital-clustered, admission level | 1.40 (1.16-1.69), 20,183 patients / 1,020 deaths | `out/76_sens_ref.txt` |
 | Adjusted for discharge BUN | 1.41 (1.14-1.74), 16,664 / 779 | same |
 | Same-day deaths counted as deaths | 1.49 (1.21-1.83) | same |
-| Discharged home only, unadjusted | 1.55 (0.92-2.64), 9,035 / 164 | `out/85_home_only.txt` |
+| Discharged home only, unadjusted | 1.55 (0.92-2.64), 9,035 / 164 | `out/(retired in v22).txt` |
 | Haemoglobin delta-adjusted, shift -3 to +1 | 1.41 to 1.52 | `out/77_delta_ref.txt` |
 
 ## Data-integrity checkpoints
@@ -77,7 +77,7 @@ same file.
 
 ## Figure 1 spline values
 
-`out/fig1_rcs_curve.csv` is written by `R/57_fig_rcs.R` from 16,694 complete cases
+`out/fig1_rcs_curve.csv` is written by `R/R/fig_color/98e_rcs_color.R.R` from 16,694 complete cases
 and 782 deaths. The model is a four-knot restricted cubic spline with 11 covariates
 and a reference at 140 mmol/L.
 
@@ -86,7 +86,7 @@ and a reference at 140 mmol/L.
 | OR at 145 vs 140 mmol/L | 2.14 | 2.136 | `out/fig1_rcs_curve.csv` |
 | OR at 150 vs 140 mmol/L | 6.05 | 6.054 | `out/fig1_rcs_curve.csv` |
 | Nadir | 139.4 | 139.4 | `out/fig1_rcs_curve.csv` |
-| Non-linearity chi-square | 148.91, df 2, P < 0.0001 | same | `out/57_fig_rcs.txt` |
+| Non-linearity chi-square | 148.91, df 2, P < 0.0001 | same | `out/R/fig_color/98e_rcs_color.R.txt` |
 
 ## Figure S1 and S2 values
 
@@ -111,7 +111,7 @@ is 500 resamples.
 |---|---|
 | `out/refit_primary.csv` | `32B40CDF4453A1E3F5286DB5DCE0A8E795A28DBAE16C8454B43AFA7948784DE1` |
 
-A full run must end with `== all passed: 74 stage(s) ==` and with
+A full run must end with `== all passed: 73 stage(s) ==` and with
 `out/87_verify_outputs.txt` ending in
 `[PASS] manuscript numbers match out/refit_primary.csv` (20 csv rows, 7 of them
 quoted in the manuscript and checked). Stage 64 recodes the discharge sodium into

@@ -63,32 +63,27 @@ x_main <- 3.2; x_excl <- 8.0
 gp <- ggplot() +
   geom_rect(data = main, aes(xmin = x_main - 1.75, xmax = x_main + 1.75,
                              ymin = y - 0.33, ymax = y + 0.33),
-            fill = "white", colour = "black", linewidth = 0.5) +
+            fill = c(rep("#E8F1F8", 5), "#E6F4EF", "#FFF4E0"), colour = c(rep("#0072B2", 5), "#009E73", "#E69F00"), linewidth = 0.6) +
   geom_text(data = main, aes(x = x_main, y = y, label = lab), size = 3.1, lineheight = 1.0) +
   geom_rect(data = excl_dt, aes(xmin = x_excl - 1.15, xmax = x_excl + 1.15,
                                 ymin = y - 0.24, ymax = y + 0.24),
-            fill = "white", colour = "grey35", linewidth = 0.4) +
+            fill = "#FBE9E7", colour = "#D55E00", linewidth = 0.4) +
   geom_text(data = excl_dt, aes(x = x_excl, y = y, label = lab), size = 2.9,
-            colour = "grey20", lineheight = 1.0) +
+            colour = "#8C3B2E", lineheight = 1.0) +
   annotate("segment", x = x_main, xend = x_main, y = c(6.67, 5.67, 4.67, 3.67, 2.67, 1.67),
            yend = c(6.33, 5.33, 4.33, 3.33, 2.33, 1.33), linewidth = 0.5,
-           arrow = arrow(length = unit(0.10, "inches"), type = "closed")) +
+           arrow = arrow(length = unit(0.10, "inches"), type = "closed"), colour = "#0072B2") +
   annotate("segment", x = x_main + 1.75, xend = x_excl - 1.15, y = c(6.5, 5.5, 4.5, 3.5, 2.5, 1.5),
            yend = c(6.5, 5.5, 4.5, 3.5, 2.5, 1.5), linetype = "dashed", linewidth = 0.35,
-           colour = "grey35") +
+           colour = "#D55E00") +
   coord_cartesian(xlim = c(0.4, 9.6), ylim = c(0.35, 7.75), expand = FALSE) +
   theme_void(base_size = 11) +
   theme(plot.margin = margin(8, 8, 8, 8))
 
-png(file.path(DIR_FIG, "Figure2_A_MIMIC.png"), width = 2160, height = 2160,
+png(file.path(DIR_COL, "fig1_flow_color.png"), width = 2160, height = 2160,
     res = FIG_DPI, bg = "white")
 print(gp)
 dev.off()
-pdf(file.path(DIR_FIG, "Figure2_A_MIMIC.pdf"), width = 7.2, height = 7.2, bg = "white")
-print(gp)
-dev.off()
-file.copy(file.path(DIR_FIG, "Figure2_A_MIMIC.png"),
-          file.path(DIR_T1_FIG, "fig2_flow_cohort.png"), overwrite = TRUE)
 
 if (n_hadm[6] != N_EXPECT_FIRST) stop("main cohort does not match N_EXPECT_FIRST")
 if (d30[6]   != EV_EXPECT_FIRST) stop("main cohort event count does not match EV_EXPECT_FIRST")

@@ -6,7 +6,7 @@
 # Output: fig/T1_sodium/fig1_rcs_na.png / .pdf
 # ============================================================
 suppressPackageStartupMessages({
-  library(data.table); library(rms); library(ggplot2); library(cowplot)
+  library(data.table); library(rms); library(ggplot2)
 })
 source("R/00_config.R")
 
@@ -60,27 +60,27 @@ peak_x <- bins[which.max(n), bin]
 p <- ggplot(pd, aes(x = na, y = yhat)) +
   geom_rect(data = bins,
             aes(xmin = bin - 0.47, xmax = bin + 0.47, ymin = bar_ymin, ymax = bar_ymax),
-            fill = "grey84", colour = "white", linewidth = 0.12, alpha = 0.70,
+            fill = "#56B4E9", colour = "white", linewidth = 0.12, alpha = 0.55,
             inherit.aes = FALSE) +
-  geom_ribbon(aes(ymin = lower, ymax = upper), fill = "grey78", alpha = 0.45) +
-  geom_line(linewidth = 0.9, colour = "black") +
+  geom_ribbon(aes(ymin = lower, ymax = upper), fill = "#0072B2", alpha = 0.18) +
+  geom_line(linewidth = 1.1, colour = "#0072B2") +
   geom_hline(yintercept = 1, linetype = "dashed", linewidth = 0.4, colour = "grey30") +
-  geom_vline(xintercept = cuts, linetype = "dotted", linewidth = 0.35, colour = "grey45") +
+  geom_vline(xintercept = cuts, linetype = "dotted", linewidth = 0.45, colour = "#D55E00") +
   annotate("rect", xmin = 138, xmax = 141, ymin = 0, ymax = Inf,
-           fill = "grey88", alpha = 0.40) +
+           fill = "#009E73", alpha = 0.15) +
   annotate("rect", xmin = 142, xmax = 145, ymin = 0, ymax = Inf,
-           fill = NA, colour = "grey25", linetype = "dotted", linewidth = 0.4) +
+           fill = NA, colour = "#E69F00", linetype = "dotted", linewidth = 0.5) +
   annotate("text", x = 139.5, y = 13.4, label = "138-141\n(reference)",
            size = 2.9, vjust = 1, lineheight = 0.9) +
   annotate("text", x = 143.5, y = 13.4, label = "142-145",
            size = 2.9, vjust = 1) +
   annotate("text", x = cuts, y = 15.4, label = as.character(cuts),
-           size = 2.4, colour = "grey30", vjust = 1) +
-  annotate("text", x = 154.6, y = 15.4, label = sprintf("n = %s", format(nrow(cc), big.mark = ",")),
-           hjust = 1, size = 2.6, colour = "grey30") +
+           size = 2.4, colour = "#D55E00", vjust = 1) +
+  annotate("text", x = 125.4, y = 15.4, label = sprintf("n = %s", format(nrow(cc), big.mark = ",")),
+           hjust = 0, size = 2.6, colour = "grey30") +
   annotate("text", x = peak_x, y = bar_bottom + bar_height + 0.035,
            label = format(max_n, big.mark = ","), size = 2.2,
-           colour = "grey20", vjust = 0) +
+           colour = "#0072B2", vjust = 0) +
   scale_y_log10(limits = c(0.5, 16), breaks = c(1, 3, 10)) +
   scale_x_continuous(limits = c(125, 155), breaks = c(130, 140, 150),
                      expand = expansion(mult = c(0, 0))) +
@@ -98,20 +98,18 @@ p <- ggplot(pd, aes(x = na, y = yhat)) +
         axis.title.y = element_text(size = 9.2),
         axis.title.x = element_text(size = 9.4),
         axis.text = element_text(size = 8.2),
-        plot.caption = element_text(size = 6.5, hjust = 0, colour = "grey25", lineheight = 1.05),
+        plot.caption = element_text(size = 5.8, hjust = 0, colour = "grey25", lineheight = 1.05),
         plot.caption.position = "plot",
-        plot.margin = margin(8, 46, 8, 6))
+        plot.margin = margin(8, 10, 8, 6))
 
 dir.create(DIR_T1_FIG, recursive = TRUE, showWarnings = FALSE)
-ggsave(file.path(DIR_T1_FIG, "fig1_rcs_na.png"), p, width = 6.6, height = 5.2,
+ggsave(file.path(DIR_COL, "fig6_rcs_color.png"), p, width = 6.6, height = 5.2,
        dpi = FIG_DPI, bg = "white")
-ggsave(file.path(DIR_T1_FIG, "fig1_rcs_na.pdf"), p, width = 6.6, height = 5.2,
-       bg = "white")
 
 nadir <- pd[which.min(yhat)]
 cat(sprintf("curve minimum: na = %.1f mmol/L, OR = %.3f\n", nadir$na, nadir$yhat))
 cat(sprintf("OR at the 142-145 midpoint (143.5) = %.3f\n", pd[na == 143.5, yhat]))
 cat(sprintf("OR at 145 = %.3f; OR at 150 = %.3f\n", pd[na == 145, yhat], pd[na == 150, yhat]))
 
-fwrite(pd, file.path(DIR_OUT, "fig1_rcs_curve.csv"))
+fwrite(pd, file.path(DIR_COL, "fig6_rcs_curve.csv"))
 cat("saved: fig/T1_sodium/fig1_rcs_na.png / .pdf;out/fig1_rcs_curve.csv\n")

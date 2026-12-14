@@ -5,6 +5,8 @@
 #   ./run.sh            full chain, SQL stages included
 #                       needs psql on PATH and the mimic/eicu databases
 #   ./run.sh full --from 58   resume at stage 58 after fixing a failing stage
+#   ./run.sh full --only 87,90,88,89  run exactly those stages (--from filters by
+#                             numeric id, so a high --from skips these low ids)
 #   ./run.sh skipdb     R and Python stages only, reads the panels under out/
 #   ./run.sh offline    same as skipdb, but with the bundled library under env/rlib
 #   ./run.sh demo       synthetic end-to-end self-test, needs no data and no database
@@ -32,6 +34,11 @@ cd "$PROJ"
 export LC_ALL=C
 export LANG=C
 export R_PROFILE_USER="$PROJ/env/Rprofile_pkg.R"
+
+# B86.5: on some Windows hosts the libpq GSS negotiation hangs the connection with
+# no error text. Default it off; a reader who needs GSS can set PGGSSENCMODE before
+# calling. PGSSLMODE is left to the reader (see REPRODUCE.md section 8).
+export PGGSSENCMODE="${PGGSSENCMODE:-disable}"
 
 RS="${RSCRIPT:-$(command -v Rscript || true)}"
 if [ -z "$RS" ]; then

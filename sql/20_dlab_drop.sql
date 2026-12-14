@@ -12,21 +12,18 @@ ORDER BY itemid;
 
 DROP TABLE IF EXISTS work_dlab.na_peak;
 CREATE TABLE work_dlab.na_peak AS
-SELECT p.hadm_id, x.na_peak, x.n_peak_vals
+SELECT p.hadm_id,
+       max(l.valuenum) AS na_peak,
+       count(*)        AS n_peak_vals
 FROM work_dlab.panel p
-CROSS JOIN LATERAL (
-    SELECT max(l.valuenum) AS na_peak,
-           count(*)        AS n_peak_vals
-    FROM work_dlab.lab_hot l
-    WHERE l.hadm_id = p.hadm_id
-      AND l.itemid = 50983
-      AND l.valuenum IS NOT NULL
-      AND l.charttime >= p.admittime
-      AND l.charttime <  p.dischtime - interval '24 hour'
-) x
+JOIN work_dlab.lab_slice l ON l.hadm_id = p.hadm_id
 WHERE p.sepsis3
   AND p.discharge_location <> 'HOSPICE'
-  AND x.n_peak_vals > 0;
+  AND l.itemid = 50983
+  AND l.valuenum IS NOT NULL
+  AND l.charttime >= p.admittime
+  AND l.charttime <  p.dischtime - interval '24 hour'
+GROUP BY p.hadm_id;
 
 CREATE INDEX ix_napeak ON work_dlab.na_peak (hadm_id);
 

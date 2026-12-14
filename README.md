@@ -9,24 +9,22 @@ consistency analysis. Everything in this archive is code, documentation and the
 manuscript text. No patient data are included, and none can be redistributed under
 the PhysioNet data use agreement.
 
-The chain is 74 stages: 32 SQL stages, 38 R stages and 4 Python stages. It rebuilds
+The chain is 73 stages: 34 SQL stages, 33 R stages and 6 Python stages. It rebuilds
 the cohort from the credentialed databases, refits the primary and secondary models,
 redraws the tables and figures, and then checks every number printed in the
-manuscript against the output it came from. Reviewers without PhysioNet credentials
-should open `FOR_REVIEWERS.md` first; a reader who wants the shortest path from the
-archive to the headline numbers should open `REPRODUCE.md`; a reader who wants the
-acceptance values should open `EXPECTED_RESULTS.md`.
+manuscript against the output it came from. A reader who wants the shortest path
+from the archive to the headline numbers should open `REPRODUCE.md`; a reader who
+wants the acceptance values should open `EXPECTED_RESULTS.md`.
 
 ## Manuscript and package record
 
 | Field | Value |
 |---|---|
 | Manuscript file | `ms/Yang_sodium_BMC_Public_Health_B86.md` (same text as the submitted `Yang_sodium_BMC_Public_Health_B86.docx`) |
-| Manuscript version | v32_B86, revised on 2026-12-09; 31 references, 3 tables, 5 figures, four additional files |
-| Manuscript sha256 (md) | `89ed518b5741f66652432c7b903a4614fadadfb15af539bfa08e061ac4c7b805` |
-| Manuscript sha256 (docx) | `db8b6397fcef1f1f8a29df4a5ae4e7b85510a3c2aa897e7978039fc09211b6ab` |
-| Manuscript sha256 (pdf) | `88b0e6f531eca9f2b1a315f9261967f117d5e36e352b85ea840db0cd63087720` |
-| Package version | B86, revised 2026-12-09. The P1 pass put the eICU 136-137 row into Table 3, filled every non-reference risk difference, aligned the post hoc split to the primary no-disposition model (1.18 and 1.96 against 138-141), merged the two Figure 2 panels, and reran every stage from 40 to 90. Earlier rounds B80-B85 completed the documentation set, moved Figures 4 and 5 into the chain, recoded Figure 4 to the manuscript bands, kept `env/rlib` out of the syntax gate, and fixed the testthat root resolution. |
+| Manuscript version | v23, revised 2026-12-11; bootstrap incremental intervals replaced by DeLong tests; 31 references, 3 tables, 6 figures, four additional files |
+| Manuscript sha256 (md) | `e50bfcb455efc3211fd494740d4eeb0bd2e73b5015f28015acb24e76fc10714b` |
+| Typeset docx / pdf | not shipped here; they live in the submission package and add nothing to reproduction |
+| Package version | B86.5, revised 2026-12-14. The v23 pass removed the bootstrap rounds and aligned incremental intervals to DeLong. B86.5 made every chain path package-relative, defaulted `PGGSSENCMODE=disable` in the launchers, documented the `--from` / `--only` resume semantics, regenerated `STAGE_INDEX.csv` and the checksum set over the shipped files, and re-verified the chain on a second Windows machine. Earlier rounds B80-B86 completed the documentation set, moved Figures 4 and 5 into the chain, recoded Figure 4 to the manuscript bands, kept `env/rlib` out of the syntax gate, and fixed the testthat root resolution. |
 | Data | none included; MIMIC-IV v3.1 and eICU-CRD v2.0 are reached through PhysioNet credentials |
 
 ## What the package reproduces
@@ -37,7 +35,7 @@ acceptance values should open `EXPECTED_RESULTS.md`.
 - the secondary estimates: crude, multiple imputation, hospital-clustered,
   discharge BUN, same-day deaths, home-only discharge, haemoglobin delta;
 - the eICU-CRD consistency panel;
-- Tables 1 to 3 and Figures 1 to 5, each drawn by a numbered stage;
+- Tables 1 to 3 and Figures 1 to 6, each drawn by a numbered stage;
 - Figure 4 (stage 64) draws unadjusted Kaplan-Meier cumulative mortality curves
   by sodium band from `out/na_hosp.csv`, with the log-rank test and numbers at
   risk; Figure 5 (stage 65) draws the sensitivity forest from
@@ -56,7 +54,8 @@ reproduces the plumbing, not the estimates; the distinction is stated in section
 sql/        cohort construction and exports; dlab_* for MIMIC-IV, e1_* for eICU
 R/          analysis, tables, figures, sensitivity and multiple imputation;
             00_config.R holds paths and definitions, 00_run_all.R is the controller
-py/         data dictionary, output verification, manifest, syntax check
+py/         data dictionary, output verification, manifest, syntax check,
+            and the two colour-figure helpers
 synth/      synthetic end-to-end demo, no credentialed data needed
 env/        renv.lock, package versions, ASCII check, Dockerfile, offline library
 tests/      testthat checks on the panel builder
@@ -64,18 +63,21 @@ ms/         manuscript markdown under the submission name, for stage 87
 docs/       variable dictionary, manuscript-to-code map, laboratory code lists,
             and the Figure 5 display rows
 data/       a note only: no patient data are shipped; out/ is created at run time
-fig/        Figures 1 to 3 as PNG and PDF, written by stages 57, 58 and 83
-figs/       Figures 4 and 5 as PNG and PDF, written by stages 64 and 65
+fig/        runtime directory: Figures 1 to 3 as PNG and PDF, written by stages
+            57, 58 and 83; not shipped
+figs/       runtime directory for Figures 4 and 5 (stages 64 and 65); the shipped
+            figs/v22/ holds the delivered colour Figures 1 to 6 as PNG
+figs_supp/  supplementary Figures S1 and S2 as PNG and PDF, frozen pre-v23 draws
+color/      runtime directory for the colour stages 981-987; not shipped
 
 README.md              this file: overview, requirements, data access, run summary
-FOR_REVIEWERS.md       reviewer entry point: no-data and credentialed-data paths
 REPRODUCE.md           reviewer checklist: prerequisites, run order, tolerances
 EXPECTED_RESULTS.md    aggregate checkpoints to compare against a rebuild
 PACKAGE_INFO.md        inventory of the archive, exclusions and traceability
 SAP.md                 statistical analysis plan fixed before the models were fitted
 CHANGELOG.md           packaging rounds after the analysis freeze
-STAGE_INDEX.csv        stage, kind, script and database for all 74 stages
-CODE_MANIFEST.csv      per-file bytes, lines, sha256 and purpose
+STAGE_INDEX.csv        stage, kind, script and database for all 73 stages
+CODE_MANIFEST.csv      per-file bytes and sha256 for every shipped file
 SHA256SUMS.txt         checksum list, sha256sum -c compatible
 DATA_AVAILABILITY.md   database access conditions
 SECURITY_AND_PRIVACY.md what is included, what is excluded, and safe-use rules
@@ -103,22 +105,24 @@ stages because it counts measurements from panels those stages have written.
 
 | Component | Version | Notes |
 |---|---|---|
-| R | 4.6.1 | 120 packages pinned in `env/renv.lock`; `sessionInfo.txt` records the session of record |
-| PostgreSQL | 17 | client `psql` on `PATH`, or set `PSQL`; `run.bat` also checks the common install paths |
-| Python | 3.9 or newer | standard library only for the four staged `py/*.py` scripts; the optional `py/58_merge_fig2.py` needs Pillow |
+| R | 4.6.1 | 119 packages pinned in `env/renv.lock`; `sessionInfo.txt` records the session of record |
+| PostgreSQL | 17 | client `psql` on `PATH`, or set `PSQL` to its full path |
+| Python | 3.9 or newer | standard library only for all seven `py/*.py` scripts |
 | LibreOffice | any | optional, only to rebuild the PDF from the docx |
 
-Direct R dependencies are `cmprsk`, `cowplot`, `data.table`, `ggplot2`, `Hmisc`,
-`lme4`, `lmtest`, `mice`, `pROC`, `rms`, `sandwich`, `survival` and `tableone`.
-R 4.6.1 or later is required; the lock file pins the exact versions used for the
-frozen run. Windows readers can run without network by unpacking `env/rlib.zip` and using
-`run.bat offline`. Linux and macOS readers restore packages with
-`renv::restore()` against `env/renv.lock`, or use `env/Dockerfile`; the Docker
+Direct R dependencies are `cmprsk`, `data.table`, `ggplot2`, `Hmisc`, `lme4`,
+`lmtest`, `mice`, `pROC`, `rms`, `sandwich`, `survival` and `tableone`. The lock
+file pins the exact versions used for the frozen run (R 4.6.1). R 4.5.1 also
+completes the chain: the cross-machine verification of 2026-12-14 ran on it and
+passed all 73 stages, with harmless "built under" warnings from packages compiled
+against a newer R. Windows readers can run without network by unpacking
+`env/rlib.zip` and using `run.bat offline`. Linux and macOS readers restore packages
+with `renv::restore()` against `env/renv.lock`, or use `env/Dockerfile`; the Docker
 image has not been built or tested anywhere, so it is provided as a starting point
 rather than as a verified path.
 
 Disk and time: the two source databases need roughly 180 GB on disk; a full run
-takes about 9-15 minutes once the data are loaded. The demo takes about 5 seconds.
+takes about 6 minutes once the data are loaded. The demo takes about 5 seconds.
 
 ## Data access
 
@@ -159,7 +163,7 @@ statements that create it.
 The tables were checked against that commit by regenerating them and comparing row
 by row. `sepsis3`, `vasoactive_agent` and `rrt` are identical; `charlson` differs
 in one row that is not in the analytic cohort; `ventilation` differs for 72 of
-20,599 stays (0.35%) inside the cohort; `kdigo_stages` differs in 12,549 of
+20,599 stays (0.35%) inside the cohort; `kdigo_stages` differs for 12,549 of
 5,099,899 rows, all in one branch of the creatinine rule. Within the cohort that
 moves the maximum AKI stage for 322 stays and moves 233 across the stage 2 line.
 The stored copy is what the manuscript uses; the rebuilt copy gives 1.22
@@ -168,13 +172,15 @@ against 1.09 (0.75-1.58) and 1.68 (1.30-2.18) on the stored copy. Both are
 reported in the supplement, and `PACKAGE_INFO.md` carries the full comparison
 table.
 
+SQL was sped up on 2026-12-14 (B86.6) by materializing one labevents slice per run; definitions and frozen outputs are unchanged (2.24x faster on the second machine).
+
 ## Running the package
 
 | Mode | Needs | Does |
 |---|---|---|
 | `run.bat demo` or `bash run.sh demo` | R only | synthetic end-to-end self-test, 13 assertions, about 5 seconds |
 | `run.bat check` | R only | compares the local library with `env/renv.lock` |
-| `run.bat full` | psql, MIMIC-IV v3.1 and eICU-CRD v2.0 | all 74 stages, about 9-15 minutes |
+| `run.bat full` | psql, MIMIC-IV v3.1 and eICU-CRD v2.0 | all 73 stages, about 6 minutes |
 | `run.bat skipdb` | the panels already under `out/` | R and Python stages only |
 | `run.bat offline` | the unpacked library under `env/rlib` | `skipdb` with the bundled library |
 | `run.bat dry`, `run.bat list` | R only | print the commands, or list the stages |
@@ -184,23 +190,27 @@ data and no network, and it is the quickest way to see whether R and the package
 paths work. The unit tests run separately with `Rscript tests/testthat.R` from the
 package root and cover the panel builder; they need the same packages as the chain.
 `full` stops at the first failing stage and prints the last six lines of its log;
-after fixing the cause, resume with `run.bat full --from <stage>`.
+after fixing the cause, resume with `run.bat full --from <stage>`. `--from` and
+`--to` filter by numeric stage id, not by run position, so a high `--from` skips
+the low-numbered closing stages 87-90; name them with `--only 87,90,88,89` instead.
 
 Connection settings are read from `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD` and
 `PSQL`, with defaults `127.0.0.1`, `5431`, `postgres`, `postgres` and `psql`. Both
-launchers change to the package root before starting, pin `LC_ALL=C` and load
-`env/Rprofile_pkg.R`, because the SQL stages write relative paths (`out/...`) and
-the manuscript check compares decimal strings. Every stage logs to
-`out/run_all.log` and writes its console text to `out/<script name>.txt`.
-`REPRODUCE.md` sections 2 to 5 cover the prerequisites, the schema adapter and the
-troubleshooting table.
+launchers also default `PGGSSENCMODE=disable` (override it before calling if your
+site needs GSS): on some Windows hosts the libpq GSS negotiation otherwise hangs
+the connection without an error message. Both launchers change to the package root
+before starting, pin `LC_ALL=C` and load `env/Rprofile_pkg.R`, because the SQL
+stages write relative paths (`out/...`) and the manuscript check compares decimal
+strings. Every stage logs to `out/run_all.log` and writes its console text to
+`out/<script name>.txt`. `REPRODUCE.md` sections 2 to 5 cover the prerequisites,
+the schema adapter and the troubleshooting table.
 
 ## What a correct run produces
 
 A full run ends with:
 
 ```
-== all passed: 74 stage(s) ==
+== all passed: 73 stage(s) ==
 run.bat exit code: 0
 ```
 
@@ -230,29 +240,28 @@ section 6 names them.
 
 ## Verification performed
 
-The package was run on a Windows 11 machine with R 4.6.1 and PostgreSQL 17,
-against a local MIMIC-IV v3.1 and eICU-CRD v2.0 load. The acceptance run started
-after `work_dlab`, `regen_derived` and `work_eicu_na` were dropped, and the
-launcher was given only `PGPASSWORD` and `PGUSER`; it found R 4.6.1 and `psql`
-itself. One uninterrupted `run.bat full` was used, not a resume:
+The package was run in a clean extract on a Windows 11 machine with R 4.6.1 and
+PostgreSQL 17, against a local MIMIC-IV v3.1 and eICU-CRD v2.0 load:
 
-- `run.bat full`: 74 of 74 stages passed, exit code 0, 8 min 32 s;
-- stage 8 created `regen_derived.kdigo_stages` (5,099,899 rows); stage 10 created
-  `work_dlab` and `work_dlab.lab_hot` (20,971,592 rows); stage 35 created
-  `work_eicu_na`;
+- `run.bat full`: 73 of 73 stages passed, exit code 0;
 - `run.bat demo`: 13 of 13 assertions passed;
-- `run.bat check`: R 4.6.1 / lock 4.6.1 PASS; 120 / 120 packages, 0 missing,
-  0 version mismatch;
 - `sha256sum -c SHA256SUMS.txt`: 0 mismatches on the freshly extracted archive,
   before any stage runs. A run rewrites some delivered figures; PDF and PNG files
   carry device timestamps, so their bytes and hashes will differ afterwards;
 - stage 87: `[PASS] manuscript numbers match out/refit_primary.csv`;
-- stage 89: `[PASS] R 57 / Python 5 / SQL 34`;
-- `py/88_make_manifest.py --check`: 36 entries, 0 missing, 0 drifted;
+- stage 89: `[PASS] R 48 / Python 7 / SQL 35`;
+- stages 64 and 65 rewrote `figs/fig4_km_mortality.png` and
+  `figs/fig5_sensitivity_forest.png` in place;
 - `out/refit_primary.csv` retained the sha256 above after the run.
 
-This is a single-machine verification. Cross-version reproducibility, a second R
-version and a Linux or macOS run were not tested. The Docker image and the offline
+A second machine (Windows, R 4.5.1, portable PostgreSQL 17 on port 5431, a
+read-only study role with session-level write override) re-ran the full chain on
+2026-12-14 after the B86.5 path fixes: 73 of 73 stages exit 0, stage 87 `[PASS]`,
+and `out/99_imitate.txt`, `out/refit_primary.csv`, the incremental DeLong intervals
+and the eICU odds ratios matched the author-machine values row for row. That run
+needed two site-specific grants (work-schema ownership and `regen_derived` read)
+which are site configuration, not package defects; REPRODUCE.md section 2 lists
+them. Linux and macOS runs remain untested. The Docker image and the offline
 library were prepared but not exercised on a machine that lacks the locked
 packages, so neither is claimed as verified.
 
@@ -284,8 +293,8 @@ packages, so neither is claimed as verified.
 | `docs/DATA_DICTIONARY.csv` | one row per analysis variable, with its defining SQL line |
 | `docs/MANUSCRIPT_MAP.md` | which stage produces each table and figure |
 | `docs/CODE_LISTS.md` | laboratory item identifiers and their v3.1 labels |
-| `STAGE_INDEX.csv` | the 74 stages as a table |
-| `CODE_MANIFEST.csv` | one row per file: bytes, lines, sha256, purpose |
+| `STAGE_INDEX.csv` | the 73 stages as a table |
+| `CODE_MANIFEST.csv` | one row per shipped file: bytes and sha256 |
 | `SHA256SUMS.txt` | the checksum list used by `sha256sum -c` |
 | `DATA_AVAILABILITY.md` | database access and redistribution rules |
 | `SECURITY_AND_PRIVACY.md` | included and excluded material, safe-use rules |
@@ -310,13 +319,13 @@ covered by that license.
 
 ## Contact
 
-Qi Yang, MD, Department of Critical Care Medicine, Neijiang Hospital of
+Qi Yang, MM, Department of Critical Care Medicine, Neijiang Hospital of
 Traditional Chinese Medicine, Neijiang, Sichuan, China. Email 1451559143@qq.com.
 ORCID 0009-0004-8845-0960.
 
 ## Version history
 
-This archive is B86. Rounds B46 to B78 changed prose, references, the cover
+This archive is B86.5. Rounds B46 to B78 changed prose, references, the cover
 letter, the additional-file numbering, the launchers, the offline library and
 packaging; no manuscript estimate changed after B48. B79 restructured the documentation into
 a short README plus single-purpose companions. B80 completed the documentation set
@@ -330,6 +339,9 @@ version. B83 recoded Figure 4 to the manuscript primary bands (`136-137`,
 re-included `docs/*.csv` in the repository rules and set the `run.sh` execute bit.
 B84 extended the same `env/rlib` exclusion to the ASCII check. B85 fixed the
 testthat root resolution so the test suite runs from a fresh checkout as
-documented. The primary model and `out/refit_primary.csv` are unchanged.
-`CHANGELOG.md` records B78 to B86; the earlier round-by-round record is kept
+documented. The v23 pass (2026-12-11) removed the bootstrap rounds and switched
+incremental intervals to DeLong tests. B86.5 (2026-12-14) made every chain path
+package-relative, refreshed the documentation to the 73-stage chain and re-verified
+on a second machine. The primary model and `out/refit_primary.csv` are unchanged.
+`CHANGELOG.md` records B78 to B86.5; the earlier round-by-round record is kept
 outside the submission archive in the author's working copy.

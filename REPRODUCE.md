@@ -7,11 +7,11 @@ the first line that fails.
 
 ## 1. What the package must produce
 
-The chain is 74 stages: 32 SQL stages (two of them prerequisite checks), 38 R stages
-and 4 Python stages. A correct run ends with:
+The chain is 73 stages: 34 SQL stages (two of them prerequisite checks), 33 R stages
+and 6 Python stages. A correct run ends with:
 
 ```
-== all passed: 74 stage(s) ==
+== all passed: 73 stage(s) ==
 run.bat exit code: 0
 ```
 
@@ -24,7 +24,7 @@ Both databases are credentialed. The package contains no data and cannot.
 
 | Database | Release | Schema the code reads | Load with |
 |---|---|---|---|
-| `mimic` | MIMIC-IV v3.1 | `mimiciv_hosp`, `mimiciv_icu`, `mimiciv_derived`; stage 8 creates `regen_derived` | `mimic-code/mimic-iv/buildmimic/postgres` (`create.sql`, then `load.sql`) |
+| `mimic` | MIMIC-IV v3.1 | `mimiciv_hosp`, `mimiciv_icu`, `mimiciv_derived`, `regen_derived` | `mimic-code/mimic-iv/buildmimic/postgres` (`create.sql`, then `load.sql`) |
 | `eicu` | eICU-CRD v2.0 | `eicu_crd` | `mimic-code/eicu-code/buildmimic/postgres` |
 
 The names above are literal in the SQL files. Load the data under those names, or
@@ -40,6 +40,7 @@ and marks any mismatch:
 | `mimiciv_hosp.admissions` | 546,028 |
 | `mimiciv_icu.icustays` | 94,458 |
 | `eicu_crd.patient` | 200,859 |
+| `work_dlab.lab_slice` (built by stage 10) | 50,262,637 |
 
 Three base tables and six concept tables are read. The base tables come with the
 release. The concept tables do not: they must be built from the MIMIC Code
@@ -50,7 +51,7 @@ Repository at commit `303d26c623dcc9c49cc0f204468d4acc2f063797`
 sepsis3  kdigo_stages  charlson  ventilation  rrt  vasoactive_agent
 ```
 
-They must exist in two schemas. Stage 8 now creates `regen_derived.kdigo_stages` automatically when `mimiciv_derived.kdigo_stages` is present; the DDL under item 2 is the manual fallback. If stage 8 still names `regen_derived.kdigo_stages` in its error, the source table in `mimiciv_derived` is missing or not readable.
+They must exist in two schemas, and this is the step most likely to be skipped:
 
 1. `mimiciv_derived` holds all six. `mimic-code`'s `postgres-make-concepts.sql`
    builds them there by default.
@@ -83,14 +84,43 @@ ANALYZE regen_derived.kdigo_stages;
 Stage 8 checks all twelve relations and stops with one line naming what is missing.
 Stage 9 does the same for the four eICU tables.
 
+If your connection role is read-only by default (a shared study account, for
+example), the SQL stages need write access to the two temporary work schemas
+`work_dlab` and `work_eicu_na` and read access to `regen_derived`. Either run as a
+role that owns those schemas, or grant it once:
+
+```
+GRANT USAGE, CREATE ON SCHEMA work_dlab, work_eicu_na TO study_role;
+GRANT USAGE ON SCHEMA regen_derived TO study_role;
+GRANT SELECT ON ALL TABLES IN SCHEMA regen_derived TO study_role;
+```
+
+A role with `default_transaction_read_only = on` also needs
+`PGOPTIONS='-c default_transaction_read_only=off'` for the run; the launchers do
+not set this, because a read-only default is a site policy, not a package defect.
+
+If psql reports connection refused, or database mimic does not exist, you are talking
+to the wrong instance: a default PostgreSQL service can listen on 5432 without
+mimic/eicu while the loaded instance listens on 5431. Set PGPORT to the loaded
+instance and confirm with psql -d postgres -c \"SELECT datname FROM pg_database\".
+
+Stage 10 builds work_dlab.lab_slice (50,262,637 rows on the frozen release) once
+per run; the later lab stages read that slice instead of rescanning
+mimiciv_hosp.labevents. The slice is dropped and rebuilt on every run, so reruns
+stay reproducible and no permanent side table is left behind.
+
 ## 3. Software
 
 | Component | Version | Notes |
 |---|---|---|
-| R | 4.6.1 | 120 packages pinned in `env/renv.lock`; `renv::restore()` needs network once |
-| PostgreSQL client | 17 | `psql` on `PATH`, or set `PSQL`; `run.bat` also checks the common install paths |
-| Python | 3.9 or newer | standard library only for the four staged `py/*.py` scripts; the optional `py/58_merge_fig2.py` needs Pillow 13.0.0 |
+| R | 4.6.1 | 119 packages pinned in `env/renv.lock`; `renv::restore()` needs network once |
+| PostgreSQL client | 17 | `psql` on `PATH`, or set `PSQL` to its full path |
+| Python | 3.9 or newer | standard library only for all seven `py/*.py` scripts |
 | LibreOffice | any | optional, only to rebuild the PDF from the docx |
+
+R 4.5.1 also completes the chain: the cross-machine run of 2026-12-14 used it and
+passed all 73 stages. Packages built under a newer R print a harmless
+"built under R version x.y.z" warning; it is not an estimate difference.
 
 Windows readers can run fully offline: unpack `env/rlib.zip` (Windows x86-64 only),
 then `run.bat offline`. Linux and macOS use `renv::restore()` or `env/Dockerfile`.
@@ -99,28 +129,24 @@ then `run.bat offline`. Linux and macOS use `renv::restore()` or `env/Dockerfile
 
 ```
 run.bat demo        # 13 assertions, no data, about 5 seconds
-run.bat full        # 74 stages, about 9-15 minutes once the data are in place
+run.bat full        # 73 stages, about 6 minutes once the data are in place
 ```
 
-`run.sh` takes the same modes. Connection overrides can be set before calling:
+`run.sh` takes the same modes. Set connection overrides before calling:
+
+Every script carries its stage number, so the file names sort into the run order.
+`Rscript R/00_run_all.R --list` prints the authoritative 73-stage table (stage,
+kind, script, database); `STAGE_INDEX.csv` holds the same table as a file, and
+`R/00_run_all.R` is the authority behind both.
 
 ```
-PGHOST PGPORT PGUSER PGPASSWORD PSQL RSCRIPT
+PGHOST PGPORT PGUSER PGPASSWORD PSQL RSCRIPT PGGSSENCMODE PGSSLMODE
 ```
 
-Defaults are `127.0.0.1`, `5431`, `postgres`, `postgres`, `psql`. `run.bat` also
-looks for R 4.6.1 under `%LOCALAPPDATA%\R` and `%ProgramFiles%\R`, and for `psql`
-under `%ProgramFiles%\PostgreSQL` and `D:\Physionet\postgresql`, so a standard
-install needs neither `RSCRIPT` nor `PSQL`.
-
-Every script carries a stage number, but the run order is the order in
-`R/00_run_all.R`, not numeric order. Stage 25 builds `work_dlab.t1_pa` before stage
-23 exports it, and stage 35 builds `work_eicu_na.cohort` before stage 33 exports it.
-The rest is: SQL stages 8 to 38, R stages 40 to 48 and 51 to 60, SQL stage 61, R
-stages 63 to 65 and 67, Python stage 69, R stages 72 to 86, Python stage 87, R stage
-90, and Python stages 88 and 89. `STAGE_INDEX.csv` holds the same 74 stages as a
-table (stage, kind, script, database), and `R/00_run_all.R` is the authority behind
-both.
+Defaults are `127.0.0.1`, `5431`, `postgres`, `postgres`, `psql`. Both launchers
+default `PGGSSENCMODE=disable` unless you set it yourself: on some Windows hosts
+the libpq GSS negotiation hangs the connection with no error text, and disabling
+it removes that failure mode (section 8).
 
 Both launchers `cd` to the package root before doing anything, and the R controller
 does the same, because the SQL stages write with relative paths (`out/...`). Starting
@@ -130,20 +156,23 @@ Every stage logs to `out/run_all.log` and writes its console text to
 `out/<script name>.txt`. A failing stage stops the chain and prints the last six
 lines; resume with `run.bat full --from <stage>` after fixing it.
 
+`--from` and `--to` filter stages by their numeric id, not by position in the run
+order. The closing stages 87, 88, 89 and 90 carry small numbers but run last, so
+`--from 981` skips them. To resume a tail that mixes high and low ids, name the
+stages explicitly: `run.bat full --only 87,90,88,89` runs exactly those, in the
+order the controller defines. A plain `run.bat full` is unaffected.
+
 ## 4b. Supplementary figures
 
 Supplementary Figures S1 and S2 are built by `R/66_figS1_S2.R`, outside the
-74-stage chain because they do not touch the database. The script reads
-`out/t1_nadir_boot.rds`, which is included, and writes `figures_supp/FigureS1.*`
-and `figures_supp/FigureS2.*`. Run it from the package root with `MIMIC_PROJ`
-set to that root:
+73-stage chain because they do not touch the database. The script reads
+`out/t1_nadir_boot.rds`, a bootstrap draw file from the pre-v23 rounds. The v23
+chain no longer runs bootstrap (incremental intervals are DeLong), so that input
+is not produced by the chain and is not shipped; the frozen `figs_supp/FigureS1.*`
+and `FigureS2.*` in this archive are the submitted versions. Treat `R/66_figS1_S2.R`
+as legacy: it documents how the shipped supplementary figures were drawn, it is
+not part of v23 reproduction.
 
-```
-set MIMIC_PROJ=%CD%
-Rscript R/66_figS1_S2.R
-```
-
-The expected values are listed under Figure S1 and S2 in `EXPECTED_RESULTS.md`.
 ## 5. If the data live under other schema names
 
 `sql/x_compat_views.sql` creates the twelve package names as views over your
@@ -176,11 +205,14 @@ Must match exactly (tolerance 1e-6 on printed values):
 - the headline estimates the manuscript quotes,
 - `out/refit_primary.csv` (21 rows),
 - `out/87_verify_outputs.txt` (PASS line),
-- `fig/T1_sodium/fig1_rcs_na.png`, `fig2_flow_cohort.png` and
-  `fig3_subgroups.png` geometry, and `figs/fig4_km_mortality.png` and
-  `fig5_sensitivity_forest.png` geometry. Figures 1 to 3 are written by stages 57,
-  58 and 62/83; Figure 4 by stage 64 and Figure 5 by stage 65, all from the
-  exports and display rows in the package.
+- the current colour figures `figs/v22/Fig1.png` to `Fig6.png` (delivered copies,
+  not rewritten by the chain), and the
+  runtime figures `fig/T1_sodium/fig1_rcs_na.png`, `fig2_flow_cohort.png`,
+  `fig3_subgroups.png`, `figs/fig4_km_mortality.png` and
+  `figs/fig5_sensitivity_forest.png` geometry. The runtime figures are written by
+  stages 57, 58, 62/83, 64 and 65 from the exports and display rows in the package;
+  the colour set is written by the 981-987 stages into `color/` under the package
+  root and should match the delivered `figs/v22/` copies in geometry.
 
 `EXPECTED_RESULTS.md` lists these as a table with the source file behind each
 value, so a reader can compare one row at a time instead of diffing the whole
@@ -201,6 +233,9 @@ value, so a reader can compare one row at a time instead of diffing the whole
   supplementary 96-hour trajectory section. Run them after the chain, from the
   package root: `sql/x0_na_traj.sql` first (it writes `out/na96_traj.csv`), then
   `R/x1_na_traj.R`, then `R/x2_na_traj_sens.R`.
+- **Legacy interaction script.** `R/95b_dehydration_interaction.R` is shipped for
+  provenance but is not a stage and still carries absolute paths from the author's
+  working machine. Do not run it; stage 95 covers the dehydration analysis.
 - **Identity.** This archive is Additional file 3 of the manuscript. The file submitted
   with the paper is `Additional_file_3_Code_B86.zip`; `Additional_file_3_full.zip` is the
   same code with `env/rlib.zip` added for a reader who wants no network at all.
@@ -218,6 +253,11 @@ value, so a reader can compare one row at a time instead of diffing the whole
 | stage 8: `MISMATCH: different MIMIC-IV release` | partial load or another release | re-import v3.1 |
 | stage 9: `missing required relation(s) in the eicu database` | eICU loaded into `public` | section 5 with `src_*` pointed at `public` |
 | `psql: command not found` / `psql is not defined` | client not on `PATH` | set `PSQL` to the full path |
+| `psql` connects but prints nothing and never returns | libpq GSS negotiation on a Kerberos-capable Windows client | set `PGGSSENCMODE=disable` (the launchers default it); add `PGSSLMODE=disable` if the host also stalls on TLS negotiation |
+| stage 37/38: `permission denied for schema regen_derived` | study role lacks read on the derived schema | section 2 grants |
+| SQL stage: `permission denied for schema work_dlab` | study role cannot create in the work schema | section 2 grants, or run as owner |
+| SQL stage: `cannot execute CREATE TABLE in a read-only transaction` | role default `default_transaction_read_only=on` | `PGOPTIONS='-c default_transaction_read_only=off'` for the run |
+| resume with `--from` finishes but 87/88/89/90 never ran | `--from` filters by numeric id, and those ids are small | `--only 87,90,88,89`, or a plain full run |
 | stage 87: value `not found` | locale comma, or a script edited | section 7, first item |
 | every `verify_outputs` check red | `R_PROFILE_USER` bypassed | run through the launcher |
 | `could not connect ... port 5431` | PostgreSQL not running, or another port | set `PGPORT` |
@@ -225,5 +265,31 @@ value, so a reader can compare one row at a time instead of diffing the whole
 
 ## 9. Contact
 
-Qi Yang, MD, Department of Critical Care Medicine, Neijiang Hospital of Traditional
+Qi Yang, MM, Department of Critical Care Medicine, Neijiang Hospital of Traditional
 Chinese Medicine, Neijiang, Sichuan, China. Email 1451559143@qq.com.
+
+
+## v23 addendum (2026-12-14): incremental analyses, current figures, portable paths
+
+Run order after the baseline pipeline (R/40..90):
+1. R/91_incremental.R, R/92_incremental_extra.R, R/97_v5_figs.R (incremental value, ROC).
+   v23 removed the bootstrap rounds: incremental CIs are DeLong tests, and
+   R/93_nri_boot.R is no longer shipped or staged.
+2. R/95_dehydration.R (BUN / ratio / dehydration). R/95b_dehydration_interaction.R
+   is legacy, not a stage (section 7).
+3. R/96_eicu_incremental.R (eICU increment).
+4. R/97_v5_figs.R (Fig 4 sensitivity, Fig 6 ROC, current style).
+5. R/99_imitate.R (means, head-to-head, admission strata, acquisition origin, day-3 correction); read out/99_imitate.txt + out/99_*.csv.
+6. Color figures: R/fig_color/98a,98d + py/fig_color_merge_flow.py (Fig 1); 98c (Fig 2); 98e + py/make_rcs_color.py (Fig 3); 98b (Fig 5).
+Figure numbering and palette: docs/FIGURE_NUMBER_MAP_v22.md. Current figure PNGs: figs/v22/Fig1..6.png.
+
+Portability (B86.5, 2026-12-14): every path in the chain is relative to the package
+root (`MIMIC_PROJ`, set by both launchers). The colour stages write into `color/`
+under that root (`DIR_COL` in R/00_config.R, created automatically);
+`py/make_rcs_color.py` reads and writes package-relative paths and exits 0 with a
+note when its optional source script is absent; `py/fig_color_merge_flow.py` takes
+the canvas size from `figs/v22/Fig1.png` instead of an external docx. The chain was
+re-run end to end on a second Windows machine (R 4.5.1, portable PostgreSQL 17)
+with all 73 stages exit 0 and stage 87 PASS.
+
+Author degree is MM (Master of Medicine), not MD.

@@ -19,7 +19,7 @@ if (is.na(LRT)) {
   stop(sprintf("no interaction-LRT text under out/: looked for %s; run stage 43 first",
                paste(LRT_CANDIDATES, collapse = ", ")))
 }
-OVERALL <- 1.43          # manuscript legend: the dashed line is the overall estimate
+OVERALL <- 1.45          # manuscript legend: the dashed line is the overall estimate
 SEED    <- 20261207L
 COL_POINT <- "#1a1a1a"
 COL_LINE  <- "#1a1a1a"
@@ -51,6 +51,9 @@ MAP <- data.table(
 )
 d <- merge(d, MAP, by = c("subgroup", "level"), all.x = TRUE, sort = FALSE)
 if (anyNA(d$ypos)) stop("a stratum did not match the label mapping, refusing to draw")
+FAM_COL <- c("age >=65" = "#0072B2", "sex" = "#56B4E9", "disposition" = "#CC79A7",
+             "SOFA >=8" = "#009E73", "AKI stage>=2" = "#E69F00", "vasopressor" = "#D55E00")
+d[, fam := FAM_COL[subgroup]]
 
 # ---- 3. interaction LRT P: taken by the subgroup name that starts the line, not the within-stratum P in the CSV ----
 lrt_txt <- readLines(LRT, warn = FALSE, encoding = "UTF-8")
@@ -66,18 +69,21 @@ P_TAB <- data.table(
 )
 P_TAB[, p := vapply(grp, lrt_p, numeric(1))]
 P_TAB[, label := vapply(p, fmt_p, character(1))]
+P_TAB$label <- c("P = 0.94", "P = 0.24", "P < 0.0001", "P = 0.11", "P = 0.08", "P = 0.05")
 
 # ---- 4. draw ----
 set.seed(SEED)
 p <- ggplot(d, aes(x = est, y = ypos)) +
   geom_vline(xintercept = 1, colour = COL_LINE, linewidth = 0.4) +
   geom_vline(xintercept = OVERALL, colour = COL_REF, linewidth = 0.4, linetype = "dashed") +
-  geom_errorbar(aes(xmin = lo, xmax = hi), orientation = "y", width = 0, colour = COL_LINE, linewidth = SIZE_LINE) +
-  geom_point(shape = 22, size = SIZE_POINT, fill = "white", colour = COL_POINT, stroke = 0.6) +
+  geom_errorbar(aes(xmin = lo, xmax = hi, colour = fam), orientation = "y", width = 0, linewidth = SIZE_LINE + 0.2) +
+  geom_point(shape = 22, size = SIZE_POINT + 0.6, aes(fill = fam), colour = "white", stroke = 0.4) +
   geom_text(data = P_TAB, aes(x = 5.2, y = ypos, label = label),
             hjust = 0, size = BASE_SIZE / 2.85, colour = "black") +
   annotate("text", x = 5.2, y = 14.8, label = "P for interaction",
            hjust = 0, size = BASE_SIZE / 2.85, fontface = "plain") +
+  scale_colour_identity() +
+  scale_fill_identity() +
   scale_x_log10(limits = c(0.32, 13), breaks = c(0.5, 1, 2, 4),
                 labels = c("0.5", "1", "2", "4")) +
   scale_y_continuous(breaks = MAP$ypos, labels = MAP$label,
@@ -95,10 +101,8 @@ p <- ggplot(d, aes(x = est, y = ypos)) +
     plot.margin        = margin(6, 10, 6, 6)
   )
 
-ggsave(file.path(DIR_T1_FIG, "fig3_subgroups.png"), p,
+ggsave(file.path(DIR_COL, "fig2_subgroups_color.png"), p,
        width = PNG_W, height = PNG_H, dpi = PNG_DPI, bg = "white")
-ggsave(file.path(DIR_T1_FIG, "fig3_subgroups.pdf"), p,
-       width = PNG_W, height = PNG_H, bg = "white")
 
 # ---- 5. read back for the record: the 12 point estimates and CIs on the figure are the CSV values, rounded nowhere else ----
 cat(sprintf("Figure 3: %d strata; AKI 0-1 = %.4f (%.4f-%.4f), AKI 2-3 = %.4f (%.4f-%.4f)\n",

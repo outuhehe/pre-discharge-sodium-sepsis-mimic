@@ -33,7 +33,10 @@ MS_DIR = os.path.join(CODE_ROOT, "ms")
 REFIT = os.path.join(CODE_ROOT, "out", "refit_primary.csv")
 
 # Build-specific facts that must appear verbatim in the manuscript.
-COUNTS = ["16,694", "782", "1,773", "39.1", "2.49"]
+# The risk difference (2.49 pp for 142-145, written by 73_table2_ref.R) is computed
+# but not reported in the current manuscript, which reports adjusted odds ratios;
+# it is therefore not asserted here.
+COUNTS = ["16,694", "782", "1,773", "39.1"]
 # Rows of refit_primary.csv that the manuscript reports as adjusted estimates.
 # Row B (with discharge disposition) is not listed: the primary model omits that
 # covariate and the manuscript never prints its estimate, so asking for it here

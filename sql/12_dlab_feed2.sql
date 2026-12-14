@@ -7,7 +7,7 @@ CREATE TABLE work_dlab.dis_lab2 AS
 SELECT DISTINCT ON (b.hadm_id, l.itemid)
        b.hadm_id, l.itemid, l.valuenum, l.valueuom, l.charttime
 FROM work_dlab.base b
-JOIN mimiciv_hosp.labevents l ON l.hadm_id = b.hadm_id
+JOIN work_dlab.lab_slice l ON l.hadm_id = b.hadm_id
 WHERE l.valuenum IS NOT NULL
   AND l.itemid IN (52546, 52647, 52623, 52535, 52500, 53085, 53086, 53089, 53093,
                    53084, 53188, 53164, 53189, 51755, 51756, 51640, 52024, 52434,

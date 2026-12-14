@@ -17,10 +17,11 @@ DIR_OUT  <- file.path(PROJ, "out")
 DIR_FIG  <- file.path(PROJ, "fig")
 DIR_MS   <- file.path(PROJ, "ms")
 DIR_SUPP <- file.path(PROJ, "supp")
+DIR_COL  <- file.path(PROJ, "color")
 # T1-only directories: ms/ and fig/ also hold other projects, so scans and exports must stay inside the T1 subdirectories
 DIR_T1_MS  <- file.path(DIR_MS,  "T1_sodium")
 DIR_T1_FIG <- file.path(DIR_FIG, "T1_sodium")
-for (d in c(DIR_OUT, DIR_FIG, DIR_MS, DIR_SUPP, DIR_T1_MS, DIR_T1_FIG)) {
+for (d in c(DIR_OUT, DIR_FIG, DIR_MS, DIR_SUPP, DIR_T1_MS, DIR_T1_FIG, DIR_COL)) {
   if (!dir.exists(d)) dir.create(d, recursive = TRUE)
 }
 
