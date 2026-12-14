@@ -135,7 +135,7 @@ in this order: `sql/x0_na_traj.sql`, `R/x1_na_traj.R`, `R/x2_na_traj_sens.R`. Th
 SQL stage writes `out/na96_traj.csv`, which the two R scripts read together with
 `out/base_aki.csv` (written by stage 32).
 
-`R/66_figS1_S2.R` (supplementary figures, legacy bootstrap input) and
+`R/66_figS1_S2.R` (supplementary figures from the in-chain cohort panel) and
 `R/95b_dehydration_interaction.R` (legacy interaction probe) are likewise outside
 the controller; REPRODUCE.md sections 4b and 7 state their status.
 

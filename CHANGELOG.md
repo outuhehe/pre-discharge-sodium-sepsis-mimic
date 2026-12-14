@@ -5,6 +5,30 @@ rounds that followed the analysis freeze. No round after B48 changed a script th
 produces a manuscript estimate; `out/refit_primary.csv` is the frozen refit output, and
 its current sha256 is recorded in `EXPECTED_RESULTS.md`.
 
+## B86.9. Pre-submission audit pass (2026-12-14)
+
+- Confidence-interval connectors unified to "to" in the abstract and in the
+  supplementary material, matching the main text and tables; interquartile
+  ranges and band labels keep hyphens. STROBE and RECORD checklist headers now
+  carry the current manuscript title verbatim.
+- py/89_check_syntax.py relativizes machine-local paths before writing
+  out/sql_lint.txt, so the shipped lint report carries no absolute paths or
+  user names. README table count corrected to seven. No estimate changed.
+
+## B86.8. ORCID unification and supplementary bootstrap purge (2026-12-14)
+
+- Author ORCID unified to 0009-0003-2655-8483, the record linked to the Research
+  Square account and carrying the posted platelet preprint; the private empty
+  record 0009-0004-8845-0960 was removed from the manuscript md/docx and from the
+  package front matter.
+- Supplementary Figure S1 rebuilt as the pre-discharge serum sodium histogram of
+  the MIMIC-IV analytic cohort (n 18467, median 138 mmol/L, IQR 136-141, reference
+  band 138-141 holding 41.01%); the bootstrap nadir figure, out/t1_nadir_boot.rds
+  and the 4,000-resample Newcombe check in R/44 were removed. Newcombe intervals
+  are reported without resample validation. SAP, REPRODUCE, EXPECTED_RESULTS and
+  PACKAGE_INFO updated. Frozen estimates unchanged (refit_primary.csv sha256
+  32B40CDF4453A1E3F5286DB5DCE0A8E795A28DBAE16C8454B43AFA7948784DE1).
+
 ## B86.7. Citation pass (2026-12-14)
 
 - Manuscript data-availability statement now cites the Zenodo concept DOI

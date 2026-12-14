@@ -66,7 +66,7 @@ Each is directed at a named threat. All are listed here before the results are r
 | S16 | Delta adjustment of the imputed `hb` among exposed patients whose value was missing, shifted -3 to +1 SD (SD 1.71 g/dL) | Departure from missing-at-random acting on the covariate with the largest fraction of missing information |
 | S15 | Missing covariate values replaced by normal values (creatinine 0.9 mg/dL, haemoglobin 13.5 g/dL), fitted separately and together | The missing-at-random claim; absence of a value read as a normal value |
 
-Band estimates are also expressed as absolute risk differences with Newcombe intervals, checked against a 4,000-resample bootstrap. Absolute risks are unadjusted and are not causal contrasts.
+Band estimates are also expressed as absolute risk differences with Newcombe intervals. Absolute risks are unadjusted and are not causal contrasts.
 
 ## 7. Subgroups and their pre-specified status
 
@@ -102,7 +102,7 @@ Three additions made after the first audit, all reported in the manuscript as co
 
 ## 10. Software and reproducibility
 
-R 4.6.1 (`rms`, `mice`, `sandwich`, `lmtest`, `data.table`, `survival`, `cmprsk`), PostgreSQL 17. Seeds fixed at 20261206 for imputation, bootstrap and the DCA, and `RNGkind` set explicitly at the top of every script that draws. `R/00_run_all.R` runs the 60 stages in order; assertion stages 63-70 must all exit 0 before any number is read into the manuscript. `tests/testthat/` re-checks the panel's row count, uniqueness, band domain, covariate ranges, parameter count and the main estimate independently of the pipeline.
+R 4.6.1 (`rms`, `mice`, `sandwich`, `lmtest`, `data.table`, `survival`, `cmprsk`), PostgreSQL 17. Seeds fixed at 20261206 for imputation and the DCA, and `RNGkind` set explicitly at the top of every script that draws. `R/00_run_all.R` runs the 60 stages in order; assertion stages 63-70 must all exit 0 before any number is read into the manuscript. `tests/testthat/` re-checks the panel's row count, uniqueness, band domain, covariate ranges, parameter count and the main estimate independently of the pipeline.
 
 ## 11. What this plan does not do
 

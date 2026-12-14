@@ -9,29 +9,30 @@ outdir <- file.path(proj, "out")
 figdir <- file.path(proj, "figures_supp")
 dir.create(figdir, recursive = TRUE, showWarnings = FALSE)
 
-boot <- readRDS(file.path(outdir, "t1_nadir_boot.rds"))
-bootdt <- data.table(nadir = boot$nadir)
-boot_sum <- data.table(
-  n = length(boot$nadir),
-  point = boot$point,
-  lo = as.numeric(quantile(boot$nadir, .025)),
-  hi = as.numeric(quantile(boot$nadir, .975)),
-  within = mean(boot$nadir >= 138 & boot$nadir <= 142)
+d <- fread(file.path(outdir, "t1_pf_v3.csv"))
+s_sum <- data.table(
+  n = nrow(d),
+  median = median(d$na),
+  q25 = as.numeric(quantile(d$na, .25)),
+  q75 = as.numeric(quantile(d$na, .75)),
+  mean = mean(d$na),
+  sd = sd(d$na),
+  share_ref = 100 * mean(d$na >= 138 & d$na <= 141)
 )
-fwrite(boot_sum, file.path(outdir, "supp_figS1_boot_summary.csv"))
+fwrite(s_sum, file.path(outdir, "supp_figS1_summary.csv"))
 
-p1 <- ggplot(bootdt, aes(x = nadir)) +
-  annotate("rect", xmin = 138, xmax = 142, ymin = 0, ymax = Inf,
+p1 <- ggplot(d, aes(x = na)) +
+  annotate("rect", xmin = 137.5, xmax = 141.5, ymin = 0, ymax = Inf,
            fill = "grey90", colour = NA) +
-  geom_histogram(binwidth = 0.2, fill = "grey55", colour = "white", linewidth = 0.25) +
-  geom_vline(xintercept = boot_sum$point, linewidth = 0.8, colour = "black") +
-  geom_vline(xintercept = c(boot_sum$lo, boot_sum$hi), linetype = "dashed",
+  geom_histogram(binwidth = 1, fill = "grey55", colour = "white", linewidth = 0.25) +
+  geom_vline(xintercept = s_sum$median, linewidth = 0.8, colour = "black") +
+  geom_vline(xintercept = c(s_sum$q25, s_sum$q75), linetype = "dashed",
              linewidth = 0.45, colour = "black") +
-  scale_x_continuous(limits = c(136.8, 142.2), breaks = seq(137, 142, 1)) +
+  scale_x_continuous(limits = c(125, 155), breaks = seq(125, 155, 5)) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
-  labs(x = "Bootstrap nadir (mmol/L)", y = "Resamples",
-       subtitle = sprintf("%d resamples; solid line, nadir %.1f; dashed lines, 95%% interval %.1f-%.1f; shaded, 138-142 (%.1f%%).",
-                          boot_sum$n, boot_sum$point, boot_sum$lo, boot_sum$hi, 100 * boot_sum$within)) +
+  labs(x = "Pre-discharge serum sodium (mmol/L)", y = "Patients",
+       subtitle = sprintf("%d patients; solid line, median %.1f; dashed lines, IQR %.1f-%.1f; shaded, 138-141 (%.1f%%).",
+                          s_sum$n, s_sum$median, s_sum$q25, s_sum$q75, s_sum$share_ref)) +
   theme_classic(base_size = 9) +
   theme(plot.subtitle = element_text(size = 7.2, hjust = 0),
         plot.margin = margin(8, 10, 6, 6))

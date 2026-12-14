@@ -21,8 +21,8 @@ wants the acceptance values should open `EXPECTED_RESULTS.md`.
 | Field | Value |
 |---|---|
 | Manuscript file | `ms/Yang_sodium_BMC_Public_Health_B86.md` (same text as the submitted `Yang_sodium_BMC_Public_Health_B86.docx`) |
-| Manuscript version | v23, revised 2026-12-11; bootstrap incremental intervals replaced by DeLong tests; 31 references, 3 tables, 6 figures, four additional files |
-| Manuscript sha256 (md) | `e50bfcb455efc3211fd494740d4eeb0bd2e73b5015f28015acb24e76fc10714b` |
+| Manuscript version | v23.4, revised 2026-12-14; DeLong-only incremental intervals; supplementary bootstrap purge and ORCID unification (B86.8); 31 references, 7 tables, 6 figures, four additional files |
+| Manuscript sha256 (md) | `dcdd68742a67695312eb3440188e5d19c8449aee0ab2ae00b1107a8cc9300c01` |
 | Typeset docx / pdf | not shipped here; they live in the submission package and add nothing to reproduction |
 | Package version | B86.5, revised 2026-12-14. The v23 pass removed the bootstrap rounds and aligned incremental intervals to DeLong. B86.5 made every chain path package-relative, defaulted `PGGSSENCMODE=disable` in the launchers, documented the `--from` / `--only` resume semantics, regenerated `STAGE_INDEX.csv` and the checksum set over the shipped files, and re-verified the chain on a second Windows machine. Earlier rounds B80-B86 completed the documentation set, moved Figures 4 and 5 into the chain, recoded Figure 4 to the manuscript bands, kept `env/rlib` out of the syntax gate, and fixed the testthat root resolution. |
 | Data | none included; MIMIC-IV v3.1 and eICU-CRD v2.0 are reached through PhysioNet credentials |

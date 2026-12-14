@@ -90,15 +90,17 @@ and a reference at 140 mmol/L.
 
 ## Figure S1 and S2 values
 
-`R/66_figS1_S2.R` reads `out/t1_nadir_boot.rds` and writes both supplementary
-figures. Set `MIMIC_PROJ` to the project root before running it. The bootstrap row
-is 500 resamples.
+`R/66_figS1_S2.R` reads `out/t1_pf_v3.csv` (written by the chain) and writes both
+supplementary figures. Set `MIMIC_PROJ` to the project root before running it.
+S1 is the histogram of pre-discharge sodium; the axis spans 125 to 155 mmol/L and
+12 observations outside that range are omitted from the display.
 
 | Quantity | Value | Source |
 |---|---|---|
-| Bootstrap nadir, point | 139.4 | `out/supp_figS1_boot_summary.csv` |
-| Bootstrap nadir, 95% interval | 138.3 to 140.0 | `out/supp_figS1_boot_summary.csv` |
-| Share inside 138 to 142 | 99.4% | `out/supp_figS1_boot_summary.csv` |
+| Patients in S1 | 18,467 | `out/supp_figS1_summary.csv` |
+| Median (IQR) | 138 (136 to 141) | `out/supp_figS1_summary.csv` |
+| Mean (SD) | 138.5 (3.9) | `out/supp_figS1_summary.csv` |
+| Share inside 138 to 141 | 41.0% | `out/supp_figS1_summary.csv` |
 | Forest rows | 7 | `out/supp_figS2_forest.csv` |
 | Mortality, never above 145, all patients | 3.51% | `out/supp_figS2_mortality.csv` |
 | Mortality, rose above 145, all patients | 6.74% | `out/supp_figS2_mortality.csv` |

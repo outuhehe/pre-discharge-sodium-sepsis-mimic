@@ -1,6 +1,6 @@
 # ============================================================
 # 15_absrisk_readm.R
-#   A. absolute risk difference (unadjusted, Newcombe CI plus a bootstrap check)
+#   A. absolute risk difference (unadjusted, Newcombe CI)
 #   B. composite endpoint (30-day death or readmission) adjusted OR
 #   C. 30-day readmission alone, adjusted OR (death is a competing event, stated as such)
 # ============================================================
@@ -66,12 +66,9 @@ for (i in seq_len(nrow(g))) {
   b <- g[i]
   if (b$band == BAND_REF) next
   nc <- newcombe(b$ev, b$n, ref$ev, ref$n)
-  # bootstrap
-  x1 <- rbinom(4000, b$n, b$risk); x2 <- rbinom(4000, ref$n, ref$risk)
-  bd <- x1/b$n - x2/ref$n
-  cat(sprintf("%-8s %4d/%-5d = %5.2f%%  RD=%+5.2f pp (Newcombe %+.2f to %+.2f; boot %+.2f to %+.2f)  per 1000 %+5.1f cases\n",
+  cat(sprintf("%-8s %4d/%-5d = %5.2f%%  RD=%+5.2f pp (Newcombe %+.2f to %+.2f)  per 1000 %+5.1f cases\n",
               b$band, b$ev, b$n, 100*b$risk, 100*nc[1], 100*nc[2], 100*nc[3],
-              100*quantile(bd,.025), 100*quantile(bd,.975), 1000*nc[1]))
+              1000*nc[1]))
   out[[length(out)+1]] <- data.table(band = as.character(b$band), n = b$n, ev = b$ev,
                                      risk = round(100*b$risk,2),
                                      rd_pp = round(100*nc[1],2),

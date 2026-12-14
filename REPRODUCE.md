@@ -166,12 +166,11 @@ order the controller defines. A plain `run.bat full` is unaffected.
 
 Supplementary Figures S1 and S2 are built by `R/66_figS1_S2.R`, outside the
 73-stage chain because they do not touch the database. The script reads
-`out/t1_nadir_boot.rds`, a bootstrap draw file from the pre-v23 rounds. The v23
-chain no longer runs bootstrap (incremental intervals are DeLong), so that input
-is not produced by the chain and is not shipped; the frozen `figs_supp/FigureS1.*`
-and `FigureS2.*` in this archive are the submitted versions. Treat `R/66_figS1_S2.R`
-as legacy: it documents how the shipped supplementary figures were drawn, it is
-not part of v23 reproduction.
+`out/t1_pf_v3.csv`, the analytic panel written by the chain, and draws S1 as the
+histogram of pre-discharge serum sodium; S2 combines the prespecified sensitivity
+forest and the sodium-history mortality bars. The frozen `figs_supp/FigureS1.*`
+and `FigureS2.*` in this archive are the submitted versions. Run the script with
+`MIMIC_PROJ` set to the project root after the chain has written the panel.
 
 ## 5. If the data live under other schema names
 

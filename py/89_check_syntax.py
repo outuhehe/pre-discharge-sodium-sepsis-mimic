@@ -201,6 +201,8 @@ if lint_files and sqlfluff:
     cmd = [sqlfluff, "lint", "--nocolor", "--disable-progress-bar"] + lint_files
     r = subprocess.run(cmd, capture_output=True, text=True)
     report = ((r.stdout or "") + (r.stderr or "")).strip()
+    # keep the shipped lint report free of machine-local absolute paths
+    report = report.replace(ROOT + os.sep, "").replace(ROOT + "/", "")
     codes = re.findall(r"\| ([A-Z]{2,4}\d{2})\s*\|", report)
     n_find = len(codes)
     with open(os.path.join(out_dir, "sql_lint.txt"), "w", encoding="utf-8", newline="\n") as fh:
