@@ -174,6 +174,8 @@ table.
 
 SQL was sped up on 2026-12-14 (B86.6) by materializing one labevents slice per run; definitions and frozen outputs are unchanged (2.24x faster on the second machine).
 
+The manuscript citation of this archive was switched on 2026-12-14 (B86.7) to the Zenodo concept DOI 10.5281/zenodo.24993186, which always resolves to the latest version; the Chinese counterpart carries the same archive sentence.
+
 ## Running the package
 
 | Mode | Needs | Does |

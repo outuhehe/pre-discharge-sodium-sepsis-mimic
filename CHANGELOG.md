@@ -5,6 +5,14 @@ rounds that followed the analysis freeze. No round after B48 changed a script th
 produces a manuscript estimate; `out/refit_primary.csv` is the frozen refit output, and
 its current sha256 is recorded in `EXPECTED_RESULTS.md`.
 
+## B86.7. Citation pass (2026-12-14)
+
+- Manuscript data-availability statement now cites the Zenodo concept DOI
+  (10.5281/zenodo.24993186) only, which always resolves to the latest archived
+  version; the version-specific B86.4 DOI was removed from the English text and
+  the matching archive sentence was added to the Chinese counterpart. No analysis,
+  script or frozen output changed.
+
 ## B86.6. SQL slice speed pass (2026-12-14)
 
 - Stage 10 materializes work_dlab.lab_slice once per run (41 study itemids, exact value filters, no admission or time predicate) with indexes on (hadm_id,itemid,charttime) and (itemid,charttime); stages 11/12/13/20/22/27/28/36/99_na_d3 read the slice, and stage 61 replaces two per-row correlated subqueries with one join to work_dlab.base. Measured on the second machine: full chain 1540.8s -> 686.9s (2.24x); stage 10 2.2s -> 444.0s, stage 36 458.3s -> 5.6s, stage 13 137.6s -> 2.8s. refit_primary.csv and t1_pf_v3.csv sha256 unchanged and 87_verify_outputs [PASS]. No cohort, variable, window or model change.
