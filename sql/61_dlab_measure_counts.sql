@@ -3,12 +3,9 @@
 -- Denominator: the analysis set, 18,467 (out/t1_pf_hadm.csv), not the full 75,766 cohort
 -- Window: 24 h before discharge, identical to the main analysis window
 
-SET statement_timeout = '900s';
-
 DROP TABLE IF EXISTS work_dlab.pf_hadm;
 CREATE TABLE work_dlab.pf_hadm (hadm_id bigint PRIMARY KEY);
-\copy work_dlab.pf_hadm FROM 'out/t1_pf_hadm.csv' WITH CSV HEADER
-
+COPY work_dlab.pf_hadm FROM 'out/t1_pf_hadm.csv' (FORMAT CSV, HEADER true);
 DROP TABLE IF EXISTS work_dlab.meas_cnt;
 CREATE TABLE work_dlab.meas_cnt AS
 SELECT b.hadm_id,
@@ -29,7 +26,6 @@ GROUP BY b.hadm_id, l.itemid;
 
 CREATE INDEX ix_meas_cnt ON work_dlab.meas_cnt (itemid);
 
-\echo '=== Per variable: total measurements, admissions with a measurement, median and IQR per admission, count distribution (denominator 18,467) ==='
 WITH lbl AS (
   SELECT 50983 AS itemid, 'Sodium'     AS variable, 'mmol/L' AS uom UNION ALL
   SELECT 50912,           'Creatinine', 'mg/dL'  UNION ALL
@@ -53,13 +49,11 @@ LEFT JOIN work_dlab.meas_cnt m ON m.itemid = lbl.itemid
 GROUP BY lbl.variable, lbl.uom, lbl.itemid
 ORDER BY lbl.itemid;
 
-\echo '=== Admissions with all four labs measured (same time point, no repeat measurement) ==='
 SELECT count(*) AS n_hadm_all_four
 FROM (
   SELECT hadm_id FROM work_dlab.meas_cnt GROUP BY hadm_id HAVING count(DISTINCT itemid) = 4
 ) t;
 
-\echo '=== Proportion with a single measurement (four variables combined) ==='
 SELECT ROUND(100.0 * count(*) FILTER (WHERE n_meas = 1) / count(*), 1) AS pct_single_overall,
        count(*) AS n_adm_var_rows
 FROM work_dlab.meas_cnt;

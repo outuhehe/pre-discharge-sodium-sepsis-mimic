@@ -2,9 +2,7 @@
 -- Purpose: can the parallel probe (in-hospital peak sodium minus sodium in the 24 h before discharge, i.e. the drop) enter the main text
 -- Definition fixed in advance: peak = max(valuenum) itemid 50983 over [admittime, dischtime - 24h), disjoint from the discharge window
 -- Three things only: distribution, missingness, Spearman against the discharge value; crude rates are shown for judgment, no conclusions
-SET statement_timeout = '1800s';
 
-\echo '=== 0) itemid check (label and unit of 50983) ==='
 SELECT itemid, label, fluid, category
 FROM mimiciv_hosp.d_labitems
 WHERE itemid IN (50983, 50824)
@@ -40,14 +38,12 @@ WHERE p.sepsis3
 
 CREATE INDEX ix_nadrop_hadm ON work_dlab.na_drop (hadm_id);
 
-\echo '=== 1) Availability and missingness (denominator: sepsis, not hospice, with discharge sodium) ==='
 SELECT count(*) AS n_all,
        count(na_peak) AS n_peak_ok,
        ROUND(100.0*count(na_peak)/count(*), 2) AS pct_peak_ok,
        ROUND(100.0*(count(*)-count(na_peak))/count(*), 2) AS pct_missing_peak
 FROM work_dlab.na_drop;
 
-\echo '=== 2) Drop distribution (drop = peak - discharge, positive means a fall) ==='
 SELECT ROUND(min(drop_na)::numeric,1) AS min,
        ROUND(percentile_cont(0.05) WITHIN GROUP (ORDER BY drop_na)::numeric,1) AS p5,
        ROUND(percentile_cont(0.25) WITHIN GROUP (ORDER BY drop_na)::numeric,1) AS p25,
@@ -58,13 +54,11 @@ SELECT ROUND(min(drop_na)::numeric,1) AS min,
        ROUND(avg(drop_na)::numeric,1) AS mean
 FROM work_dlab.na_drop WHERE drop_na IS NOT NULL;
 
-\echo '=== 3) Distribution of discharge sodium vs peak ==='
 SELECT ROUND(percentile_cont(0.5) WITHIN GROUP (ORDER BY na_dis)::numeric,1) AS p50_dis,
        ROUND(percentile_cont(0.5) WITHIN GROUP (ORDER BY na_peak)::numeric,1) AS p50_peak,
        ROUND(percentile_cont(0.9) WITHIN GROUP (ORDER BY na_peak)::numeric,1) AS p90_peak
 FROM work_dlab.na_drop WHERE na_peak IS NOT NULL;
 
-\echo '=== 4) Spearman between drop and the discharge value (threshold |r|<0.8) ==='
 WITH d AS (SELECT drop_na, na_dis FROM work_dlab.na_drop WHERE drop_na IS NOT NULL),
      r AS (SELECT rank() OVER (ORDER BY drop_na) AS rd,
                   rank() OVER (ORDER BY na_dis)  AS rn
@@ -75,7 +69,6 @@ SELECT ROUND(corr(rd, rn)::numeric, 3) AS spearman_r,
             ELSE 'fail: >=0.8, only a shadow of the discharge value' END AS gate
 FROM r;
 
-\echo '=== 5) Descriptive crude rates: drop band x 30-day death (signal only, no conclusion) ==='
 SELECT CASE WHEN drop_na IS NULL THEN 'missing'
             WHEN drop_na < 0  THEN '1) <0 (rise)'
             WHEN drop_na < 5  THEN '2) 0-4'
@@ -87,7 +80,6 @@ SELECT CASE WHEN drop_na IS NULL THEN 'missing'
 FROM work_dlab.na_drop
 GROUP BY 1 ORDER BY 1;
 
-\echo '=== 6) Cross-tab with the main exposure: drop band x 142-145 ==='
 SELECT CASE WHEN na_dis < 136 THEN '<136'
             WHEN na_dis < 139 THEN '136-138'
             WHEN na_dis < 142 THEN '139-141'

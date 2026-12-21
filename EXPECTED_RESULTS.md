@@ -57,8 +57,7 @@ complete-case set of 16,694 patients and 782 deaths.
 | Sodium rows empty in both fields | 606 | same |
 
 The AKI reclassification produced by rebuilding `kdigo_stages` at the pinned commit
-is not a chain output and therefore has no row here; `PACKAGE_INFO.md` records the
-cross-check separately.
+is not a chain output and therefore has no row here; The cross-check is not part of the automated DuckDB chain.
 
 ## eICU-CRD consistency panel
 
@@ -77,7 +76,7 @@ same file.
 
 ## Figure 1 spline values
 
-`out/fig1_rcs_curve.csv` is written by `R/R/fig_color/98e_rcs_color.R.R` from 16,694 complete cases
+`out/fig1_rcs_curve.csv` is written by `R/fig_color/98e_rcs_color.R` from 16,694 complete cases
 and 782 deaths. The model is a four-knot restricted cubic spline with 11 covariates
 and a reference at 140 mmol/L.
 

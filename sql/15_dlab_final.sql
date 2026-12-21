@@ -1,8 +1,6 @@
 -- dlab_05_final.sql
 -- Purpose: cells for the lead question (BUN/Cr dissociation among sepsis survivors with normal creatinine) and the backup question (cholestatic ALP dissociation)
-SET statement_timeout = '900s';
 
-\echo '=== A) Sepsis survivors with discharge creatinine within the sex-specific ULN: BUN/Cr bands ==='
 WITH t AS (
   SELECT p.*, d.valuenum AS bun_out
   FROM work_dlab.panel p
@@ -20,7 +18,6 @@ SELECT CASE WHEN bun_out/cr < 15 THEN '1) <15'
        count(*) AS n, sum(death30) AS d30, ROUND(100.0*sum(death30)/count(*),2) AS pct
 FROM t GROUP BY 1 ORDER BY 1;
 
-\echo '=== B) Same population: BUN quintiles (is the effect driven by BUN after controlling creatinine) ==='
 WITH t AS (
   SELECT p.hadm_id, p.death30, d.valuenum AS bun,
          -- hadm_id breaks ties at the quintile boundaries: without it, patients with
@@ -36,7 +33,6 @@ SELECT q, count(*) AS n, min(bun) AS bun_min, max(bun) AS bun_max,
        sum(death30) AS d30, ROUND(100.0*sum(death30)/count(*),2) AS pct
 FROM t GROUP BY q ORDER BY q;
 
-\echo '=== C) All ICU survivors: ALP elevated with normal ALT (cholestatic dissociation) ==='
 SELECT CASE WHEN alp IS NULL OR alt IS NULL THEN 'missing'
             WHEN alp > 120 AND alt <= 40 THEN '1) ALP high + ALT normal'
             WHEN alp > 120 AND alt > 40 THEN '2) both high'
@@ -47,7 +43,6 @@ FROM work_dlab.panel
 WHERE discharge_location <> 'HOSPICE'
 GROUP BY 1 ORDER BY 1;
 
-\echo '=== D) Age >= 80 subgroup: burden of abnormal discharge values ==='
 SELECT n_abn, count(*) AS n, sum(death30) AS d30, ROUND(100.0*sum(death30)/count(*),2) AS pct
 FROM (
   SELECT death30,

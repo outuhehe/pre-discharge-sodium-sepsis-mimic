@@ -1,5 +1,4 @@
-\pset pager off
-SET search_path TO mimiciv_hosp, mimiciv_icu, public;
+
 
 DROP TABLE IF EXISTS work_dlab.t1_died38;
 CREATE TABLE work_dlab.t1_died38 AS
@@ -21,4 +20,4 @@ SELECT count(*) AS n_total,
        count(*) FILTER (WHERE dod_minus_disch_days > 0) AS n_later
 FROM work_dlab.t1_died38;
 
-\copy (SELECT hadm_id, subject_id, dod_minus_disch_days FROM work_dlab.t1_died38 ORDER BY hadm_id) TO 'out/t1_died38.csv' WITH (FORMAT csv, HEADER true)
+COPY (SELECT hadm_id, subject_id, dod_minus_disch_days FROM work_dlab.t1_died38 ORDER BY hadm_id) TO 'out/t1_died38.csv' (FORMAT CSV, HEADER true);

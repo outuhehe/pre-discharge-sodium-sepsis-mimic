@@ -2,11 +2,11 @@
 
 | File | Content |
 |---|---|
-| `DATA_DICTIONARY.csv` | one row per analysis variable: type, n, missingness, range, unit, and the SQL file and line that defines it. Measured from the exported panels; no patient rows. |
-| `MANUSCRIPT_MAP.md` | which stage and script produce each table and figure |
-| `CODE_LISTS.md` | laboratory item identifiers used by the discharge-laboratory panels, with the label each identifier carries in MIMIC-IV v3.1 |
-| `FIG5_SENSITIVITY_ROWS.csv` | the twelve display rows of Figure 5: model, n, deaths, odds ratio and 95% confidence limits, read by stage 65 |
+| DATA_SETUP.md | How to arrange local Parquet/CSV files and run the DuckDB pipeline |
+| DATA_DICTIONARY.csv | One row per analysis variable: type, n, missingness, range, unit, and the defining SQL source |
+| CODE_LISTS.md | Laboratory item identifiers used by the discharge-laboratory panels |
+| FIGURE_NUMBER_MAP_v22.md | Mapping between manuscript figure numbers and script/output names |
 
-The narrative documents stay at the package root: `README.md` for the overview,
-`REPRODUCE.md` for the run order, `EXPECTED_RESULTS.md` for the checkpoints,
-`PACKAGE_INFO.md` for the inventory, `SAP.md` for the analysis plan.
+Narrative documents at the package root: README.md (overview), REPRODUCE.md
+(run order), EXPECTED_RESULTS.md (checkpoints), SAP.md (analysis plan) and
+SECURITY_AND_PRIVACY.md.

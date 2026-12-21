@@ -5,7 +5,6 @@
 -- Purpose: T-2 build the hadm-level analysis panel (22,197 admissions, including repeat admissions) for the cluster-robust SE sensitivity
 -- Only difference from dlab_11: rn_subj = 1 is not applied
 -- Assertions: rows = 22,197, events = 1,102, hadm unique, subject not unique (expected 18,467)
-SET statement_timeout = '1800s';
 
 DROP TABLE IF EXISTS work_dlab.t1_pa;
 CREATE TABLE work_dlab.t1_pa AS
@@ -57,7 +56,6 @@ LEFT JOIN rr                      ON rr.stay_id = p.stay_id;
 CREATE INDEX ix_t1pa_hadm ON work_dlab.t1_pa (hadm_id);
 CREATE INDEX ix_t1pa_subj ON work_dlab.t1_pa (subject_id);
 
-\echo '=== Assertion: rows 22,197 / events 1,102 / hadm unique / 18,467 patients ==='
 SELECT count(*) AS n_rows,
        count(DISTINCT hadm_id)    AS n_hadm,
        count(DISTINCT subject_id) AS n_subj,
@@ -68,7 +66,8 @@ SELECT count(*) AS n_rows,
             THEN 'PASS' ELSE 'FAIL' END AS assert_all
 FROM work_dlab.t1_pa;
 
-\echo '=== Distribution of repeat admissions (why clustering is needed) ==='
 SELECT k AS n_hadm_per_subject, count(*) AS n_subject
 FROM (SELECT subject_id, count(*) AS k FROM work_dlab.t1_pa GROUP BY subject_id) t
 GROUP BY k ORDER BY k;
+
+COPY (SELECT hadm_id, subject_id, death30, band, is_home, discharge_location, anchor_age, gender, sofa_max, los_hosp, los_icu, cr, hb, na, first_careunit, charlson, vent_invasive, vent_noninvasive, rrt_any FROM work_dlab.t1_pa ORDER BY hadm_id) TO 'out/t1_pa.csv' (FORMAT CSV, HEADER true);

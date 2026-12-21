@@ -5,11 +5,11 @@ type: software
 authors:
   - family-names: Yang
     given-names: Qi
-    orcid: "https://orcid.org/0009-0004-8845-0960"
+    orcid: "https://orcid.org/0009-0003-2655-8483"
     affiliation: "Department of Critical Care Medicine, Neijiang Hospital of Traditional Chinese Medicine, Neijiang, Sichuan, China"
 license: MIT
-version: B86
-date-released: 2026-12-08
+version: B86.10
+date-released: 2026-12-21
 keywords:
   - MIMIC-IV
   - sepsis

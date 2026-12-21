@@ -1,6 +1,5 @@
 -- dlab_03_panel.sql
 -- Purpose: assemble the patient-level panel and count cells only (N and events in exposed vs reference), no effect estimation (guardrail 7)
-SET statement_timeout = '900s';
 
 DROP TABLE IF EXISTS work_dlab.adm_lab;
 CREATE TABLE work_dlab.adm_lab AS
@@ -55,7 +54,6 @@ LEFT JOIN adm a ON a.hadm_id = b.hadm_id;
 
 CREATE INDEX ix_dlab_panel_hadm ON work_dlab.panel (hadm_id);
 
-\echo '=== A) Sepsis survivors: discharge AG band (with and without hospice) ==='
 SELECT CASE WHEN ag IS NULL THEN 'missing'
             WHEN ag < 12 THEN '1) <12'
             WHEN ag < 16 THEN '2) 12-15'
@@ -68,7 +66,6 @@ FROM work_dlab.panel
 WHERE sepsis3 AND discharge_location <> 'HOSPICE'
 GROUP BY 1 ORDER BY 1;
 
-\echo '=== B) Sepsis survivors without AKI: discharge creatinine banded by sex-specific ULN ==='
 SELECT CASE WHEN cr IS NULL THEN 'missing'
             WHEN (gender = 'F' AND cr < 0.8) OR (gender = 'M' AND cr < 0.9) THEN '1) low-normal'
             WHEN (gender = 'F' AND cr < 1.1) OR (gender = 'M' AND cr < 1.3) THEN '2) upper-normal'
@@ -79,7 +76,6 @@ FROM work_dlab.panel
 WHERE sepsis3 AND aki_max = 0 AND discharge_location <> 'HOSPICE'
 GROUP BY 1 ORDER BY 1;
 
-\echo '=== C) All ICU survivors: discharge hemoglobin drop from first admission value ==='
 SELECT CASE WHEN hb IS NULL OR adm_hb IS NULL OR adm_hb <= 0 THEN 'missing'
             WHEN 1 - hb / adm_hb >= 0.30 THEN '1) drop>=30%'
             WHEN 1 - hb / adm_hb >= 0.20 THEN '2) drop20-29%'
@@ -91,7 +87,6 @@ FROM work_dlab.panel
 WHERE discharge_location <> 'HOSPICE'
 GROUP BY 1 ORDER BY 1;
 
-\echo '=== D) Sepsis survivors: discharge WBC already normal (<11) but platelets <150 ==='
 SELECT CASE WHEN wbc IS NULL OR plt IS NULL THEN 'missing'
             WHEN wbc < 11 AND plt < 150 THEN '1) WBC normal+PLT low'
             WHEN wbc < 11 AND plt >= 150 THEN '2) both normal'
@@ -103,7 +98,6 @@ FROM work_dlab.panel
 WHERE sepsis3 AND discharge_location <> 'HOSPICE'
 GROUP BY 1 ORDER BY 1;
 
-\echo '=== E) All ICU survivors: discharge ALP groups (coverage only 12%) ==='
 SELECT CASE WHEN alp IS NULL THEN 'missing'
             WHEN alp <= 120 THEN '1) <=120'
             WHEN alp <= 250 THEN '2) 121-250'
@@ -114,7 +108,6 @@ FROM work_dlab.panel
 WHERE discharge_location <> 'HOSPICE'
 GROUP BY 1 ORDER BY 1;
 
-\echo '=== F) Abnormal burden: at least 3 discharge values out of reference range ==='
 SELECT n_abn, count(*) AS n, sum(death30) AS d30,
        ROUND(100.0 * sum(death30) / count(*), 2) AS pct
 FROM (

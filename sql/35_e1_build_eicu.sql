@@ -24,7 +24,7 @@ CREATE TABLE work_eicu_na.base AS
 WITH dx AS (
   SELECT DISTINCT patientunitstayid
   FROM eicu_crd.diagnosis
-  WHERE icd9code ~ '^(038|99591|99592|78552)'
+  WHERE regexp_matches(icd9code, '^(038|99591|99592|78552)')
 ),
 p AS (
   SELECT patientunitstayid, uniquepid, patienthealthsystemstayid,
@@ -45,7 +45,7 @@ SELECT p.patientunitstayid, p.uniquepid, p.patienthealthsystemstayid, p.gender,
 FROM p JOIN dx USING (patientunitstayid)
 WHERE p.rn = 1 AND p.age_n >= 18;
 
-CREATE INDEX ON work_eicu_na.base (patientunitstayid);
+CREATE INDEX ix_base_patientunitstayid_1 ON work_eicu_na.base (patientunitstayid);
 ANALYZE work_eicu_na.base;
 
 -- ---------- 2 Exposure: last sodium within 24 h before ICU discharge ----------
@@ -63,7 +63,7 @@ WHERE l.labname = 'sodium'
   AND l.labresultoffset >= b.unitdischargeoffset - 1440
 GROUP BY b.patientunitstayid, b.unitdischargeoffset;
 
-CREATE INDEX ON work_eicu_na.na_last (patientunitstayid);
+CREATE INDEX ix_na_last_patientunitstayid_2 ON work_eicu_na.na_last (patientunitstayid);
 
 -- ---------- 3 Cohort: ICU survivors + exposure + outcome ----------
 CREATE TABLE work_eicu_na.cohort AS
@@ -86,22 +86,24 @@ LEFT JOIN eicu_crd.apachepatientresult a
 WHERE b.unitdischargestatus = 'Alive';
 
 -- ---------- 4 Checks ----------
-\echo '--- 1 base (sepsis/adult/first ICU) ---'
+
 SELECT count(*) AS n, count(DISTINCT uniquepid) AS n_pat FROM work_eicu_na.base;
-\echo '--- 2 with sodium in the 24 h before discharge ---'
+
 SELECT count(*) AS n FROM work_eicu_na.na_last;
-\echo '--- 3 cohort (ICU survivors) ---'
+
 SELECT count(*) AS n, sum(death28) AS events,
        round(100.0*sum(death28)/count(*), 2) AS pct
 FROM work_eicu_na.cohort;
-\echo '--- 4 n and events by band ---'
+
 SELECT band, count(*) AS n, sum(death28) AS d,
        round(100.0*sum(death28)/count(*), 2) AS pct
 FROM work_eicu_na.cohort GROUP BY band ORDER BY band;
-\echo '--- 5 missingness and definition facts ---'
+
 SELECT count(*) FILTER (WHERE apache_aps IS NULL) AS aps_missing,
        round(percentile_cont(0.5) WITHIN GROUP (ORDER BY icu_los_d)::numeric, 1) AS icu_los_med,
        round(percentile_cont(0.5) WITHIN GROUP (ORDER BY gap_min)::numeric, 0)   AS gap_med_min,
        count(*) FILTER (WHERE post_icu_min > 40320) AS hosp_dc_after_28d,
        count(*) FILTER (WHERE post_icu_min = 0)     AS icu_dc_eq_hosp_dc
 FROM work_eicu_na.cohort;
+
+COPY (SELECT c.patientunitstayid, c.uniquepid, c.band, c.sub_band, c.na_last, c.death28, c.age_n, c.gender, c.apache_aps, c.icu_los_d, c.gap_min, c.post_icu_min, p.hospitalid FROM work_eicu_na.cohort c LEFT JOIN eicu_crd.patient p ON p.patientunitstayid = c.patientunitstayid ORDER BY c.patientunitstayid) TO 'out/e1_eicu_cohort.csv' (FORMAT CSV, HEADER true);

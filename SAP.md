@@ -102,7 +102,7 @@ Three additions made after the first audit, all reported in the manuscript as co
 
 ## 10. Software and reproducibility
 
-R 4.6.1 (`rms`, `mice`, `sandwich`, `lmtest`, `data.table`, `survival`, `cmprsk`), PostgreSQL 17. Seeds fixed at 20261206 for imputation and the DCA, and `RNGkind` set explicitly at the top of every script that draws. `R/00_run_all.R` runs the 60 stages in order; assertion stages 63-70 must all exit 0 before any number is read into the manuscript. `tests/testthat/` re-checks the panel's row count, uniqueness, band domain, covariate ranges, parameter count and the main estimate independently of the pipeline.
+R 4.6.1 (`rms`, `mice`, `sandwich`, `lmtest`, `data.table`, `survival`, `cmprsk`), DuckDB (in-process over local Parquet/CSV files). Seeds fixed at 20261206 for imputation and the DCA, and `RNGkind` set explicitly at the top of every script that draws. the DuckDB master pipeline `run_sodium_all.py`. `tests/testthat/` re-checks the panel's row count, uniqueness, band domain, covariate ranges, parameter count and the main estimate independently of the pipeline.
 
 ## 11. What this plan does not do
 

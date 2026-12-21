@@ -1,0 +1,4 @@
+group,n,deaths,or,lo,hi,p
+community,2783,175,2.56,1.45,4.5,0.001151
+hospital,3935,202,2.22,1.26,3.89,0.005694
+hospital vs community,,,0.87,0.69,1.09,0.2134

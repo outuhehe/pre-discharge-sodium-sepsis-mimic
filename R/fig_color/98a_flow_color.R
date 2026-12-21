@@ -13,10 +13,17 @@ if (is.na(flow_file)) {
   stop(sprintf("no seven-step flow text under out/: looked for %s; run stage 31 first",
                paste(FLOW_CANDIDATES, collapse = ", ")))
 }
-lines <- readLines(file.path(DIR_OUT, flow_file), warn = FALSE)
-lines <- lines[grepl("^ [0-6] ", lines)]
-if (length(lines) != 7) stop(sprintf("parsed %d flow lines, expected 7", length(lines)))
-parts  <- strsplit(lines, "\\|")
+raw_lines <- readLines(file.path(DIR_OUT, flow_file), warn = FALSE)
+lines <- raw_lines[grepl("^ [0-6] ", raw_lines)]
+if (length(lines) == 7L) {
+  parts  <- strsplit(lines, "\\|")
+} else {
+  dlines <- trimws(raw_lines[grepl("^[[:space:]]+[0-6][[:space:]]", raw_lines)])
+  dlines <- dlines[grepl("\\|", dlines)]
+  if (length(dlines) != 7L) stop(sprintf("parsed %d flow lines, expected 7", length(dlines)))
+  parts <- strsplit(dlines, "[[:space:]]*\\|[[:space:]]*")
+}
+if (length(parts) != 7L) stop(sprintf("parsed %d flow lines, expected 7", length(parts)))
 n_hadm <- as.integer(trimws(vapply(parts, `[`, "", 2)))
 n_subj <- as.integer(trimws(vapply(parts, `[`, "", 3)))
 d30    <- as.integer(trimws(vapply(parts, `[`, "", 4)))

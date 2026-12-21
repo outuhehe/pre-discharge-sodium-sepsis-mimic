@@ -7,9 +7,7 @@
 --   na_adm = first serum sodium in the admission window (admittime .. admittime+24h), itemid 50983 (Chemistry)
 --   Same itemid as discharge sodium, so the two are directly comparable
 -- Checklist: B3 exposure reproducible, B5 uniqueness verified, C1 no real year on intime, C5 itemid verified
-SET statement_timeout = '1800s';
 
-\echo '=== 0) Same-source check: discharge and admission sodium share an itemid ==='
 SELECT itemid, label, fluid, category
 FROM mimiciv_hosp.d_labitems
 WHERE itemid = 50983;
@@ -31,7 +29,6 @@ ORDER BY t.hadm_id, l.charttime, l.specimen_id;
 
 CREATE INDEX ix_admna_hadm ON work_dlab.adm_na (hadm_id);
 
-\echo '=== 1) Vasopressor flag (any NE/Epi/Dopamine > 0 during the ICU stay) ==='
 DROP TABLE IF EXISTS work_dlab.vaso;
 CREATE TABLE work_dlab.vaso AS
 SELECT stay_id,
@@ -41,7 +38,6 @@ SELECT stay_id,
 FROM mimiciv_derived.vasoactive_agent
 GROUP BY stay_id;
 
-\echo '=== 2) Panel v3 ==='
 DROP TABLE IF EXISTS work_dlab.t1_pf_v3;
 CREATE TABLE work_dlab.t1_pf_v3 AS
 SELECT t.*,
@@ -59,13 +55,11 @@ LEFT JOIN work_dlab.vaso   v ON v.stay_id = p.stay_id;
 
 CREATE INDEX ix_t1pfv3_hadm ON work_dlab.t1_pf_v3 (hadm_id);
 
-\echo '=== A1) Assertion: 18,467 rows, hadm unique, 847 events ==='
 SELECT count(*) AS n, count(DISTINCT hadm_id) AS n_hadm, sum(death30) AS d30,
        CASE WHEN count(*) = 18467 AND count(DISTINCT hadm_id) = 18467 AND sum(death30) = 847
             THEN 'PASS' ELSE 'FAIL' END AS assert_v3
 FROM work_dlab.t1_pf_v3;
 
-\echo '=== A2) Coverage: missing admission sodium, missing discharge sodium ==='
 SELECT count(*) AS n,
        count(na_adm) AS n_na_adm,
        count(*) - count(na_adm) AS miss_na_adm,
@@ -74,7 +68,6 @@ SELECT count(*) AS n,
        count(*) - count(na) AS miss_na_dis
 FROM work_dlab.t1_pf_v3;
 
-\echo '=== A3) Admission sodium distribution and sampling time ==='
 SELECT round(min(na_adm)::numeric,1) AS min_na,
        round(percentile_cont(0.25) WITHIN GROUP (ORDER BY na_adm)::numeric,1) AS p25,
        round(percentile_cont(0.50) WITHIN GROUP (ORDER BY na_adm)::numeric,1) AS median,
@@ -84,7 +77,6 @@ SELECT round(min(na_adm)::numeric,1) AS min_na,
 FROM work_dlab.t1_pf_v3
 WHERE na_adm IS NOT NULL;
 
-\echo '=== A4) Admission vs discharge sodium: correlation and difference ==='
 SELECT count(*) AS n_pair,
        round(corr(na_adm, na)::numeric, 3) AS pearson_r,
        round(avg(na - na_adm)::numeric, 2) AS mean_delta,
@@ -93,7 +85,6 @@ SELECT count(*) AS n_pair,
 FROM work_dlab.t1_pf_v3
 WHERE na_adm IS NOT NULL AND na IS NOT NULL;
 
-\echo '=== A5) Mean admission sodium by discharge-sodium band (check for a shared drift) ==='
 SELECT band, count(*) AS n,
        round(avg(na_adm)::numeric, 1) AS mean_na_adm,
        round(avg(na)::numeric, 1)     AS mean_na_dis,
@@ -102,7 +93,6 @@ FROM work_dlab.t1_pf_v3
 WHERE na_adm IS NOT NULL
 GROUP BY band ORDER BY band;
 
-\echo '=== A6) Vasopressor and AKI coverage ==='
 SELECT sum(CASE WHEN vaso_any THEN 1 ELSE 0 END) AS n_vaso,
        round(100.0*sum(CASE WHEN vaso_any THEN 1 ELSE 0 END)/count(*),1) AS pct_vaso,
        sum(CASE WHEN aki_max >= 1 THEN 1 ELSE 0 END) AS n_aki1,

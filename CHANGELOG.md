@@ -1,5 +1,23 @@
 # Change log
 
+## B86.12. Dependency declaration fix (2026-12-21)
+
+- Added pillow==13.0.0 to environment/requirements-analysis.txt and updated the Python prerequisite lines in README, REPRODUCE and environment notes. The clean oxygen-PC reproduction initially failed at the Figure 1 merge stage until Pillow was installed.
+
+## B86.11. SQL speed pass (2026-12-21)
+
+- pruned work_dlab.lab_slice at creation to hadm_id values present in work_dlab.base, the study cohort used by every downstream analysis query; the slice fell from 50,262,637 to 10,653,991 rows. Stage 10 runtime fell from 76.9 seconds to 14.3 seconds in a single-stage rerun on the same local Parquet data.
+- kept the all-record sodium missingness checkpoint in 36_dlab_null_valuenum.sql reading directly from labevents so its source population is unchanged.
+- no analytic definition or published output changed; full-chain verification was rerun against all 20 expected outputs.
+
+## B86.10. DuckDB backend migration (2026-12-21)
+
+- Removed the PostgreSQL server/client requirement. run_sodium_all.py now loads local Parquet or CSV files as in-memory DuckDB views, executes all SQL stages in one connection, and needs no port, password, psql or database load.
+- Added run_sodium_all.cmd, run_sodium_all.ps1, run_sodium_all.sh, run_sodium_config.ini.example and an ordered stages.json (34 SQL, 33 R and 6 Python stages). Stage 72 is placed before stage 43 so the refitted primary table exists when stage 43 reads it.
+- Rewrote PostgreSQL-specific SQL for DuckDB (regex search semantics, COPY syntax, width_bucket replacement, schema view handling) while preserving the analytic definitions and results.
+- Added expected_output/ with 20 aggregate CSV checkpoints and automatic verification (numeric tolerance 1e-9, row order ignored) with verified copies written to results/.
+- Updated environment record, DATA_SETUP.md, README.md and REPRODUCE.md for DuckDB; removed obsolete PostgreSQL Docker and launcher files. No published estimate changed.
+
 The package is frozen against manuscript v32_B86. This file records the packaging
 rounds that followed the analysis freeze. No round after B48 changed a script that
 produces a manuscript estimate; `out/refit_primary.csv` is the frozen refit output, and

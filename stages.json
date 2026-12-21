@@ -1,0 +1,513 @@
+[
+  {
+    "stage": 8,
+    "kind": "sql",
+    "script": "sql/08_prereq_mimic.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 9,
+    "kind": "sql",
+    "script": "sql/09_prereq_eicu.sql",
+    "db": "eicu",
+    "ms": false
+  },
+  {
+    "stage": 10,
+    "kind": "sql",
+    "script": "sql/10_dlab_base.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 11,
+    "kind": "sql",
+    "script": "sql/11_dlab_dis_lab.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 12,
+    "kind": "sql",
+    "script": "sql/12_dlab_feed2.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 13,
+    "kind": "sql",
+    "script": "sql/13_dlab_panel.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 14,
+    "kind": "sql",
+    "script": "sql/14_dlab_pop.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 15,
+    "kind": "sql",
+    "script": "sql/15_dlab_final.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 16,
+    "kind": "sql",
+    "script": "sql/16_dlab_normal.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 17,
+    "kind": "sql",
+    "script": "sql/17_dlab_acid.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 18,
+    "kind": "sql",
+    "script": "sql/18_dlab_sodium_locked.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 19,
+    "kind": "sql",
+    "script": "sql/19_dlab_home.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 20,
+    "kind": "sql",
+    "script": "sql/20_dlab_drop.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 21,
+    "kind": "sql",
+    "script": "sql/21_dlab_panel_first.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 22,
+    "kind": "sql",
+    "script": "sql/22_dlab_drop_audit.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 23,
+    "kind": "sql",
+    "script": "sql/23_dlab_export.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 24,
+    "kind": "sql",
+    "script": "sql/24_dlab_home_low.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 25,
+    "kind": "sql",
+    "script": "sql/25_dlab_panel_all.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 26,
+    "kind": "sql",
+    "script": "sql/26_dlab_flow.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 27,
+    "kind": "sql",
+    "script": "sql/27_dlab_adm_na.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 28,
+    "kind": "sql",
+    "script": "sql/28_dlab_methods.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 29,
+    "kind": "sql",
+    "script": "sql/29_dlab_readm.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 30,
+    "kind": "sql",
+    "script": "sql/30_dlab_died38.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 31,
+    "kind": "sql",
+    "script": "sql/31_dlab_flow.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 32,
+    "kind": "sql",
+    "script": "sql/32_dlab_aux_exports.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 33,
+    "kind": "sql",
+    "script": "sql/33_dlab_eicu_export.sql",
+    "db": "eicu",
+    "ms": false
+  },
+  {
+    "stage": 34,
+    "kind": "sql",
+    "script": "sql/34_dlab_itemid_crosscheck.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 35,
+    "kind": "sql",
+    "script": "sql/35_e1_build_eicu.sql",
+    "db": "eicu",
+    "ms": false
+  },
+  {
+    "stage": 36,
+    "kind": "sql",
+    "script": "sql/36_dlab_null_valuenum.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 37,
+    "kind": "sql",
+    "script": "sql/37_b33_aki_fix_export.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 38,
+    "kind": "sql",
+    "script": "sql/38_b33_aki_fix_export2.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 40,
+    "kind": "r",
+    "script": "R/40_build_first_hosp_panel.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 41,
+    "kind": "r",
+    "script": "R/41_primary_models.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 42,
+    "kind": "r",
+    "script": "R/42_sensitivity.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 72,
+    "kind": "r",
+    "script": "R/72_refit_primary.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 43,
+    "kind": "r",
+    "script": "R/43_ext_analyses_b33.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 44,
+    "kind": "r",
+    "script": "R/44_absrisk_readm.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 47,
+    "kind": "r",
+    "script": "R/47_bun_sensitivity.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 48,
+    "kind": "r",
+    "script": "R/48_redteam_checks_b33.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 51,
+    "kind": "r",
+    "script": "R/51_B_support.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 54,
+    "kind": "r",
+    "script": "R/54_table1.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 55,
+    "kind": "r",
+    "script": "R/55_s2_coefficients.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 59,
+    "kind": "r",
+    "script": "R/59_mi_no_outcome.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 60,
+    "kind": "r",
+    "script": "R/60_export_pf_hadm.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 61,
+    "kind": "sql",
+    "script": "sql/61_dlab_measure_counts.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 67,
+    "kind": "r",
+    "script": "R/67_env_record.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 69,
+    "kind": "py",
+    "script": "py/69_make_data_dictionary.py",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 73,
+    "kind": "r",
+    "script": "R/73_table2_ref.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 74,
+    "kind": "r",
+    "script": "R/74_mi_ref.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 75,
+    "kind": "r",
+    "script": "R/75_reframe_tables.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 76,
+    "kind": "r",
+    "script": "R/76_sens_ref.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 77,
+    "kind": "r",
+    "script": "R/77_delta_ref.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 78,
+    "kind": "r",
+    "script": "R/78_crude.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 86,
+    "kind": "r",
+    "script": "R/86_eicu_ref138.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 98,
+    "kind": "sql",
+    "script": "sql/99_na_d3.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 980,
+    "kind": "sql",
+    "script": "sql/99_na_exports.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 91,
+    "kind": "r",
+    "script": "R/91_incremental.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 92,
+    "kind": "r",
+    "script": "R/92_incremental_extra.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 95,
+    "kind": "r",
+    "script": "R/95_dehydration.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 96,
+    "kind": "r",
+    "script": "R/96_eicu_incremental.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 97,
+    "kind": "r",
+    "script": "R/97_v5_figs.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 99,
+    "kind": "r",
+    "script": "R/99_imitate.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 981,
+    "kind": "r",
+    "script": "R/fig_color/98a_flow_color.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 982,
+    "kind": "r",
+    "script": "R/fig_color/98d_flowB_color.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 983,
+    "kind": "py",
+    "script": "py/fig_color_merge_flow.py",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 984,
+    "kind": "r",
+    "script": "R/fig_color/98c_km_color.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 985,
+    "kind": "r",
+    "script": "R/fig_color/98e_rcs_color.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 986,
+    "kind": "py",
+    "script": "py/make_rcs_color.py",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 987,
+    "kind": "r",
+    "script": "R/fig_color/98b_subgroups_color.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 87,
+    "kind": "py",
+    "script": "py/87_verify_outputs.py",
+    "db": null,
+    "ms": true
+  },
+  {
+    "stage": 90,
+    "kind": "r",
+    "script": "R/90_table3_eicu.R",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 88,
+    "kind": "py",
+    "script": "py/88_make_manifest.py",
+    "db": null,
+    "ms": false
+  },
+  {
+    "stage": 89,
+    "kind": "py",
+    "script": "py/89_check_syntax.py",
+    "db": null,
+    "ms": false
+  }
+]

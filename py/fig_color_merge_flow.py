@@ -5,15 +5,18 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 COL = Path(os.environ["MIMIC_PROJ"]) / "color"
-# pixel canvas of the combined Figure 1 as shipped in figs/v22/Fig1.png (same extents as the docx embed)
-old = Image.open(Path(os.environ["MIMIC_PROJ"]) / "figs" / "v22" / "Fig1.png")
-W, oldH = old.size
-print("old combined size", W, oldH)
-
 A = Image.open(COL / "fig1_flow_color.png").convert("RGB")
 B = Image.open(COL / "fig1B_flow_color.png").convert("RGB")
-a = A.resize((W, round(A.height * W / A.width)), Image.LANCZOS)
+old_path = Path(os.environ["MIMIC_PROJ"]) / "figs" / "v22" / "Fig1.png"
 top, gap, bottom = 180, 90, 40
+if old_path.is_file():
+    W, oldH = Image.open(old_path).size
+else:
+    W = A.width
+    oldH = top + A.height + gap + B.height + bottom
+print("combined canvas", W, oldH)
+
+a = A.resize((W, round(A.height * W / A.width)), Image.LANCZOS)
 bH = oldH - top - a.height - gap - bottom
 b = B.resize((W, bH), Image.LANCZOS)
 canvas = Image.new("RGB", (W, oldH), "white")

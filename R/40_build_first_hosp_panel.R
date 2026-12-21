@@ -43,7 +43,7 @@ if (!all(pf$band %in% BAND_LEVELS)) {
 pf[, band := factor(band, levels = BAND_LEVELS)]
 pf[, band := relevel(band, ref = BAND_REF)]
 
-# [known trap] PostgreSQL exports boolean columns as t/f, and as.integer("t") silently turns them into NA
+# [known trap] CSV exports of boolean columns can be t/f; as.integer("t") silently turns it into NA
 # must convert through a character whitelist first (see MIMIC query notes, section 3)
 as_bool <- function(x) as.integer(toupper(as.character(x)) %in% c("T", "TRUE", "1"))
 

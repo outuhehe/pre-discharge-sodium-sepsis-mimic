@@ -102,23 +102,24 @@ WHERE itemid IN (50983, 50902, 50882, 50868, 50862, 50912, 51244, 51245,
                  50813, 50893, 51006, 50824,
                  52546, 52647, 52623, 52535, 52500, 53085, 53086, 53089, 53093,
                  53084, 53188, 53164, 53189, 51755, 51756, 51640, 52024, 52434,
-                 52455, 52442, 52022);
+                 52455, 52442, 52022)
+  -- B86.11 speed pass: every analysis query using lab_slice restricts hadm_id
+  -- to work_dlab.base or a subset of it. Prune the slice at creation instead of
+  -- materialising 50M rows for admissions outside the study cohort.
+  AND hadm_id IN (SELECT hadm_id FROM work_dlab.base);
 CREATE INDEX ix_lab_slice_hadm ON work_dlab.lab_slice (hadm_id, itemid, charttime);
 CREATE INDEX ix_lab_slice_item ON work_dlab.lab_slice (itemid, charttime);
 ANALYZE work_dlab.lab_slice;
 
-\echo '=== 0) Lab slice rows (one scan of labevents for all study itemids) ==='
 SELECT count(*) AS n_slice_rows, count(DISTINCT itemid) AS n_itemid
 FROM work_dlab.lab_slice;
 
-\echo '=== 1) Parent cohort size ==='
 SELECT count(*) AS n_hadm,
        count(DISTINCT subject_id) AS n_subject,
        sum(death30) AS death30,
        ROUND(100.0 * sum(death30) / count(*), 2) AS pct_death30
 FROM work_dlab.base;
 
-\echo '=== 2) Stratified by population (sepsis3 x AKI) ==='
 SELECT sepsis3,
        (aki_max >= 1) AS any_aki,
        count(*) AS n,
@@ -130,7 +131,6 @@ FROM work_dlab.base
 GROUP BY 1, 2
 ORDER BY 1, 2;
 
-\echo '=== 3) Discharge disposition distribution (top 12) ==='
 SELECT discharge_location, count(*) AS n, sum(death30) AS d30,
        ROUND(100.0 * sum(death30) / count(*), 2) AS pct
 FROM work_dlab.base
@@ -138,7 +138,6 @@ GROUP BY 1
 ORDER BY n DESC
 LIMIT 12;
 
-\echo '=== 4) Sepsis without AKI subgroup (for a no-AKI-is-not-no-risk question) ==='
 SELECT count(*) AS n, sum(death30) AS d30,
        ROUND(100.0 * sum(death30) / count(*), 2) AS pct
 FROM work_dlab.base

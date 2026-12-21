@@ -2,8 +2,6 @@
 -- Purpose: take the last lab value within 24 h before discharge per case (unique hadm x itemid) and assess availability
 -- Discipline: no correlated subquery scanning labevents row by row; single hash join + DISTINCT ON; tie-break on specimen_id so the pick is not arbitrary
 
-SET statement_timeout = '900s';
-
 DROP TABLE IF EXISTS work_dlab.dis_lab;
 CREATE TABLE work_dlab.dis_lab AS
 SELECT DISTINCT ON (b.hadm_id, l.itemid)
@@ -34,7 +32,6 @@ ORDER BY b.hadm_id, l.itemid, l.charttime DESC, l.specimen_id DESC;
 
 CREATE INDEX ix_dlab_dis_hadm ON work_dlab.dis_lab (hadm_id);
 
-\echo '=== 1) Availability of each discharge lab (denominator 75,766) ==='
 SELECT itemid,
        max(valueuom) AS uom,
        count(*) AS n_hadm,
@@ -46,7 +43,6 @@ FROM work_dlab.dis_lab
 GROUP BY itemid
 ORDER BY pct_cover DESC;
 
-\echo '=== 2) Availability within the sepsis survivor subgroup (n=31,116) ==='
 SELECT d.itemid, count(*) AS n_hadm,
        ROUND(100.0 * count(*) / 31116, 1) AS pct_cover,
        ROUND(percentile_cont(0.5) WITHIN GROUP (ORDER BY d.valuenum)::numeric, 2) AS p50
@@ -56,7 +52,6 @@ WHERE b.sepsis3
 GROUP BY d.itemid
 ORDER BY pct_cover DESC;
 
-\echo '=== 3) Can AG be computed when Na+Cl+HCO3 are all present ==='
 SELECT count(*) AS n_triple
 FROM (
   SELECT hadm_id

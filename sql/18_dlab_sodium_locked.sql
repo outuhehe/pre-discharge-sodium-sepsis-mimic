@@ -1,7 +1,6 @@
 -- dlab_08_sodium_locked.sql
 -- Definitions locked by the user: main cohort = sepsis survivors discharged alive (hospice excluded); main exposure 142-145 vs 139-141; >145 reported separately
 -- Association only: cells and crude OR, no model, no discrimination
-SET statement_timeout = '900s';
 
 DROP TABLE IF EXISTS work_dlab.t1_groups;
 CREATE TABLE work_dlab.t1_groups AS
@@ -18,7 +17,6 @@ WHERE sepsis3
 
 CREATE INDEX ix_t1_band ON work_dlab.t1_groups (band);
 
-\echo '=== 1) Cell counts (crude rates and crude OR, reference 139-141, unadjusted) ==='
 WITH s AS (
   SELECT band, count(*)::numeric AS n, sum(death30)::numeric AS d FROM work_dlab.t1_groups GROUP BY band
 ), ref AS (
@@ -36,7 +34,6 @@ SELECT s.band,
 FROM s CROSS JOIN ref
 ORDER BY s.band;
 
-\echo '=== 2) Event count check in the smallest exposure cell ==='
 SELECT band, sum(death30)::int AS events,
        CASE WHEN sum(death30) >= 200 THEN 'pass (>=200)'
             WHEN sum(death30) >= 100 THEN 'B (100-199)'
@@ -45,14 +42,12 @@ FROM work_dlab.t1_groups
 WHERE band IN ('142-145', '>145')
 GROUP BY band ORDER BY band;
 
-\echo '=== 3) Merged exposure (>=142, sensitivity only, not the main exposure) ==='
 SELECT CASE WHEN band IN ('142-145', '>145') THEN '>=142' ELSE band END AS band2,
        count(*) AS n, sum(death30) AS d30, ROUND(100.0*sum(death30)/count(*),2) AS pct
 FROM work_dlab.t1_groups
 WHERE band IN ('139-141', '142-145', '>145')
 GROUP BY 1 ORDER BY 1;
 
-\echo '=== 4) Cohort structure: patients and repeat admissions ==='
 -- Subquery aggregates by subject_id, so rows = patients; n_hadm must use sum(k), never count(*)
 SELECT sum(k)                                   AS n_hadm,
        count(*)                                 AS n_subject,
@@ -61,7 +56,6 @@ SELECT sum(k)                                   AS n_hadm,
        CASE WHEN sum(k) = 22197 AND count(*) = 18467 THEN 'PASS' ELSE 'FAIL' END AS assert_all
 FROM (SELECT subject_id, count(*) AS k FROM work_dlab.t1_groups GROUP BY subject_id) t;
 
-\echo '=== 5) Baseline comparison of patients with vs without discharge sodium (informative missingness check) ==='
 SELECT CASE WHEN na IS NULL THEN 'no discharge sodium' ELSE 'measured' END AS grp,
        count(*) AS n,
        ROUND(AVG(anchor_age)::numeric,1) AS age,

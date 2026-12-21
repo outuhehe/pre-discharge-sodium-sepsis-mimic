@@ -1,0 +1,5 @@
+# Python packages required by run_sodium_all.py and py/ helpers
+duckdb==1.5.5
+pillow==13.0.0
+
+# R packages are pinned in renv.lock and sessionInfo.txt

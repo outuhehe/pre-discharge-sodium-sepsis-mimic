@@ -6,9 +6,7 @@
 -- Discipline: uniqueness of the B5 derived tables already verified (charlson unique per hadm; ventilation/rrt multiple rows per stay, aggregate first)
 --       For multiple admissions, ROW_NUMBER already picks the first; post-join row count must equal rn_subj=1 rows in t1_home
 -- Guardrail check: no real calendar year applied to intime; no correlated subquery scanning labevents row by row
-SET statement_timeout = '1800s';
 
-\echo '=== 0) Upstream row counts (alignment anchors) ==='
 SELECT 't1_home' AS t, count(*) AS rows, count(DISTINCT subject_id) AS subj, sum(death30) AS d30
 FROM work_dlab.t1_home
 UNION ALL
@@ -74,14 +72,12 @@ LEFT JOIN rr                    ON rr.stay_id  = p.stay_id;
 CREATE INDEX ix_t1pf_hadm ON work_dlab.t1_pf (hadm_id);
 CREATE INDEX ix_t1pf_band ON work_dlab.t1_pf (band);
 
-\echo '=== A1) Assertion: panel rows = first-admission cases (must be equal) ==='
 SELECT (SELECT count(*) FROM work_dlab.t1_pf)                         AS n_panel,
        (SELECT count(*) FROM work_dlab.t1_home WHERE rn_subj = 1)     AS n_first,
        CASE WHEN (SELECT count(*) FROM work_dlab.t1_pf)
                = (SELECT count(*) FROM work_dlab.t1_home WHERE rn_subj = 1)
             THEN 'PASS' ELSE 'FAIL: fan-out or missing join' END AS assert_rows;
 
-\echo '=== A2) Assertion: hadm_id and subject_id both unique ==='
 SELECT count(*) AS n,
        count(DISTINCT hadm_id)    AS n_hadm,
        count(DISTINCT subject_id) AS n_subj,
@@ -90,7 +86,6 @@ SELECT count(*) AS n,
             THEN 'PASS' ELSE 'FAIL' END AS assert_unique
 FROM work_dlab.t1_pf;
 
-\echo '=== A3) Covariate missingness profile (rates >10% must be reported in the main text) ==='
 SELECT count(*) AS n,
        ROUND(100.0*sum(CASE WHEN charlson   IS NULL THEN 1 ELSE 0 END)/count(*),2) AS pct_miss_charlson,
        ROUND(100.0*sum(CASE WHEN sofa_max   IS NULL THEN 1 ELSE 0 END)/count(*),2) AS pct_miss_sofa,
@@ -100,7 +95,6 @@ SELECT count(*) AS n,
        ROUND(100.0*sum(CASE WHEN first_careunit IS NULL THEN 1 ELSE 0 END)/count(*),2) AS pct_miss_careunit
 FROM work_dlab.t1_pf;
 
-\echo '=== B1) Five bands: first-admission n / events / crude OR (reference 139-141) ==='
 WITH s AS (
     SELECT band, count(*)::numeric AS n, sum(death30)::numeric AS d
     FROM work_dlab.t1_pf GROUP BY band
@@ -118,7 +112,6 @@ FROM s CROSS JOIN ref
 ORDER BY CASE s.band WHEN '<136' THEN 1 WHEN '136-138' THEN 2 WHEN '139-141' THEN 3
                      WHEN '142-145' THEN 4 ELSE 5 END;
 
-\echo '=== B2) Event-count gate (threshold 40) ==='
 SELECT band, sum(death30)::int AS events,
        CASE WHEN sum(death30) >= 40 THEN 'PASS (>=40)'
             ELSE 'FAIL (<40) report point estimate only' END AS gate40
@@ -127,19 +120,16 @@ GROUP BY band
 ORDER BY CASE band WHEN '<136' THEN 1 WHEN '136-138' THEN 2 WHEN '139-141' THEN 3
                    WHEN '142-145' THEN 4 ELSE 5 END;
 
-\echo '=== B3) Anchor reproduction: home subgroup, first admission, 142-145 should equal 1,309 / 21 ==='
 SELECT band, count(*) AS n, sum(death30) AS d30
 FROM work_dlab.t1_pf WHERE is_home AND band IN ('142-145','139-141')
 GROUP BY band ORDER BY band;
 
-\echo '=== B4) True event count for >145 (sample-size premise of the positive control) ==='
 SELECT band, count(*) AS n, sum(death30) AS d30,
        ROUND(100.0*sum(death30)/count(*),2) AS pct,
        CASE WHEN sum(death30) >= 40 THEN 'PASS (>=40): adjusted OR reportable'
             ELSE 'FAIL (<40): directional positive control only' END AS gate40
 FROM work_dlab.t1_pf WHERE band = '>145' GROUP BY band;
 
-\echo '=== C1) Covariate distribution (continuous: mean; categorical: percentage) ==='
 SELECT ROUND(AVG(anchor_age)::numeric,1) AS age,
        ROUND(100.0*AVG(CASE WHEN gender='M' THEN 1 ELSE 0 END),1) AS pct_male,
        ROUND(AVG(charlson)::numeric,2) AS charlson,
@@ -152,7 +142,6 @@ SELECT ROUND(AVG(anchor_age)::numeric,1) AS age,
        ROUND(AVG(cr)::numeric,2) AS cr, ROUND(AVG(hb)::numeric,2) AS hb
 FROM work_dlab.t1_pf;
 
-\echo '=== C2) ICU type distribution (first_careunit) ==='
 SELECT first_careunit, count(*) AS n, sum(death30) AS d30,
        ROUND(100.0*sum(death30)/count(*),2) AS pct
 FROM work_dlab.t1_pf GROUP BY 1 ORDER BY n DESC;
