@@ -1,6 +1,8 @@
 -- 31_dlab_flow.sql
 -- Purpose: v6 flow diagram, adding the in-hospital death exclusion step (response to P1-4)
+SET statement_timeout = '600s';
 
+\echo '=== Flow diagram v6 (steps 0-5) ==='
 SELECT '0 Adult first ICU admission' AS step,
        count(*) AS n_hadm,
        count(DISTINCT subject_id) AS n_subject,
@@ -39,6 +41,7 @@ SELECT '6 Complete covariates (analysis sample)',
        count(*), count(DISTINCT subject_id), sum(death30)
 FROM work_dlab.t1_pf WHERE cr IS NOT NULL AND hb IS NOT NULL;
 
+\echo '=== Complete-case closure check (6 = 5 - missing) ==='
 SELECT (SELECT count(*) FROM (
           SELECT s.hadm_id FROM (SELECT hadm_id,
                    ROW_NUMBER() OVER (PARTITION BY hadm_id ORDER BY intime) AS rn

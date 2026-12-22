@@ -6,12 +6,14 @@
 -- Definitions: follow-up as in 10_dlab_base, dod::date > dischtime::date and <= dischtime::date + N
 -- Guardrail check: no real year on intime; itemid verified against d_labitems; cast to ::numeric before round
 
+\echo '=== 0. itemid check ==='
 SELECT itemid, label, fluid, category, COUNT(*) AS n_rows
 FROM mimiciv_hosp.d_labitems
 WHERE label ILIKE '%sodium%' AND fluid = 'Blood'
 GROUP BY itemid, label, fluid, category
 ORDER BY itemid;
 
+\echo '=== 1. Build na_hosp ==='
 DROP TABLE IF EXISTS work_dlab.na_hosp;
 CREATE TABLE work_dlab.na_hosp AS
 WITH na_item AS (
@@ -72,6 +74,7 @@ JOIN mimiciv_hosp.admissions h ON h.hadm_id = a.hadm_id
 JOIN mimiciv_hosp.patients p ON p.subject_id = a.subject_id
 LEFT JOIN agg g ON g.hadm_id = a.hadm_id;
 
+\echo '=== 2. Row and event count check (must be 18,467 / 847) ==='
 SELECT COUNT(*) AS n,
        COUNT(DISTINCT hadm_id) AS n_hadm,
        SUM(death30) AS d30,
@@ -81,6 +84,7 @@ SELECT COUNT(*) AS n,
        COUNT(*) FILTER (WHERE pre_n = 0) AS n_no_pre_na
 FROM work_dlab.na_hosp;
 
+\echo '=== 3. Measurement counts and peak/nadir distribution ==='
 SELECT ROUND(AVG(n_na)::numeric, 1) AS mean_n_na,
        MIN(n_na) AS min_n_na,
        PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY n_na) AS med_n_na,
@@ -90,6 +94,7 @@ SELECT ROUND(AVG(n_na)::numeric, 1) AS mean_n_na,
        ROUND(AVG(peak_na - nadir_na)::numeric, 1) AS mean_range
 FROM work_dlab.na_hosp;
 
+\echo '=== 4. In-hospital peak by band (persistently high vs rising only before discharge) ==='
 SELECT band,
        COUNT(*) AS n,
        SUM(death30) AS d30,
@@ -102,6 +107,7 @@ FROM work_dlab.na_hosp
 GROUP BY band
 ORDER BY band;
 
+\echo '=== 5. Event rates in the multiple follow-up windows ==='
 SELECT band,
        COUNT(*) AS n,
        ROUND(100.0 * SUM(death30) / COUNT(*), 1) AS pct30,

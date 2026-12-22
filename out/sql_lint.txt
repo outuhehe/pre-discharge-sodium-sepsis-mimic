@@ -1,0 +1,118 @@
+files linted: 33 (b33 excluded: 2)
+config: .sqlfluff (present)
+findings: 28
+  AL05 3
+  AM04 15
+  LT12 1
+  RF02 9
+
+== [sql\13_dlab_panel.sql] FAIL
+L:  50 | P:  10 | AM04 | Query produces an unknown number of result columns.
+                       | [ambiguous.column_count]
+== [sql\14_dlab_pop.sql] FAIL
+L:  44 | P:  26 | RF02 | Unqualified reference 'hadm_id' found in select with
+                       | more than one referenced table/view.
+                       | [references.qualification]
+L:  44 | P:  60 | RF02 | Unqualified reference 'discharge_location' found in
+                       | select with more than one referenced table/view.
+                       | [references.qualification]
+== [sql\27_dlab_adm_na.sql] FAIL
+L:  47 | P:  10 | AM04 | Query produces an unknown number of result columns.
+                       | [ambiguous.column_count]
+== [sql\29_dlab_readm.sql] FAIL
+L:  51 | P:   8 | RF02 | Unqualified reference 'band' found in select with more
+                       | than one referenced table/view.
+                       | [references.qualification]
+L:  57 | P:  25 | AL05 | Alias 'p' is never used in SELECT statement.
+                       | [aliasing.unused]
+L:  58 | P:  10 | RF02 | Unqualified reference 'band' found in select with more
+                       | than one referenced table/view.
+                       | [references.qualification]
+L:  59 | P:  10 | RF02 | Unqualified reference 'band' found in select with more
+                       | than one referenced table/view.
+                       | [references.qualification]
+L:  75 | P:   8 | RF02 | Unqualified reference 'discharge_location' found in
+                       | select with more than one referenced table/view.
+                       | [references.qualification]
+L:  77 | P:  12 | RF02 | Unqualified reference 'readm30' found in select with
+                       | more than one referenced table/view.
+                       | [references.qualification]
+L:  78 | P:  24 | RF02 | Unqualified reference 'readm30' found in select with
+                       | more than one referenced table/view.
+                       | [references.qualification]
+L:  79 | P:  25 | AL05 | Alias 'r' is never used in SELECT statement.
+                       | [aliasing.unused]
+L:  80 | P:  25 | AL05 | Alias 'p' is never used in SELECT statement.
+                       | [aliasing.unused]
+L:  81 | P:  10 | RF02 | Unqualified reference 'discharge_location' found in
+                       | select with more than one referenced table/view.
+                       | [references.qualification]
+== [sql\35_e1_build_eicu.sql] FAIL
+L:  70 | P:  10 | AM04 | Query produces an unknown number of result columns.
+                       | [ambiguous.column_count]
+== [sql\99_na_d3.sql] FAIL
+L:  44 | P:  20 | LT12 | Files must end with a single trailing newline.
+                       | [layout.end_of_file]
+== [sql\x_compat_views.sql] FAIL
+L:  58 | P:  59 | AM04 | Query produces an unknown number of result columns.
+                       | [ambiguous.column_count]
+L:  58 | P:  61 |  PRS | Line 58, Position 61: Found unparsable section: 'FROM
+                       | :"src_hosp".admissions'. Expected: Nothing here. Found
+                       | <WordSegment: ([L: 58, P: 61]) 'FROM'>
+L:  59 | P:  59 | AM04 | Query produces an unknown number of result columns.
+                       | [ambiguous.column_count]
+L:  59 | P:  61 |  PRS | Line 59, Position 61: Found unparsable section: 'FROM
+                       | :"src_hosp".patients'. Expected: Nothing here. Found
+                       | <WordSegment: ([L: 59, P: 61]) 'FROM'>
+L:  60 | P:  59 | AM04 | Query produces an unknown number of result columns.
+                       | [ambiguous.column_count]
+L:  60 | P:  61 |  PRS | Line 60, Position 61: Found unparsable section: 'FROM
+                       | :"src_hosp".labevents'. Expected: Nothing here. Found
+                       | <WordSegment: ([L: 60, P: 61]) 'FROM'>
+L:  61 | P:  59 | AM04 | Query produces an unknown number of result columns.
+                       | [ambiguous.column_count]
+L:  61 | P:  61 |  PRS | Line 61, Position 61: Found unparsable section: 'FROM
+                       | :"src_hosp".d_labitems'. Expected: Nothing here. Found
+                       | <WordSegment: ([L: 61, P: 61]) 'FROM'>
+L:  62 | P:  59 | AM04 | Query produces an unknown number of result columns.
+                       | [ambiguous.column_count]
+L:  62 | P:  61 |  PRS | Line 62, Position 61: Found unparsable section: 'FROM
+                       | :"src_icu".icustays'. Expected: Nothing here. Found
+                       | <WordSegment: ([L: 62, P: 61]) 'FROM'>
+L:  64 | P:  68 | AM04 | Query produces an unknown number of result columns.
+                       | [ambiguous.column_count]
+L:  64 | P:  70 |  PRS | Line 64, Position 70: Found unparsable section: 'FROM
+                       | :"src_derived".sepsis3'. Expected: Nothing here. Found
+                       | <WordSegment: ([L: 64, P: 70]) 'FROM'>
+L:  65 | P:  68 | AM04 | Query produces an unknown number of result columns.
+                       | [ambiguous.column_count]
+L:  65 | P:  70 |  PRS | Line 65, Position 70: Found unparsable section: 'FROM
+                       | :"src_derived".kdigo_stages'. Expected: Nothing here.
+                       | Found <WordSegment: ([L: 65, P: 70]) 'FROM'>
+L:  66 | P:  68 | AM04 | Query produces an unknown number of result columns.
+                       | [ambiguous.column_count]
+L:  66 | P:  70 |  PRS | Line 66, Position 70: Found unparsable section: 'FROM
+                       | :"src_derived".charlson'. Expected: Nothing here. Found
+                       | <WordSegment: ([L: 66, P: 70]) 'FROM'>
+L:  67 | P:  68 | AM04 | Query produces an unknown number of result columns.
+                       | [ambiguous.column_count]
+L:  67 | P:  70 |  PRS | Line 67, Position 70: Found unparsable section: 'FROM
+                       | :"src_derived".ventilation'. Expected: Nothing here.
+                       | Found <WordSegment: ([L: 67, P: 70]) 'FROM'>
+L:  68 | P:  68 | AM04 | Query produces an unknown number of result columns.
+                       | [ambiguous.column_count]
+L:  68 | P:  70 |  PRS | Line 68, Position 70: Found unparsable section: 'FROM
+                       | :"src_derived".rrt'. Expected: Nothing here. Found
+                       | <WordSegment: ([L: 68, P: 70]) 'FROM'>
+L:  69 | P:  68 | AM04 | Query produces an unknown number of result columns.
+                       | [ambiguous.column_count]
+L:  69 | P:  70 |  PRS | Line 69, Position 70: Found unparsable section: 'FROM
+                       | :"src_derived".vasoactive_agent'. Expected: Nothing
+                       | here. Found <WordSegment: ([L: 69, P: 70]) 'FROM'>
+L:  71 | P:  68 | AM04 | Query produces an unknown number of result columns.
+                       | [ambiguous.column_count]
+L:  71 | P:  70 |  PRS | Line 71, Position 70: Found unparsable section: 'FROM
+                       | :"src_regen".kdigo_stages'. Expected: Nothing here.
+                       | Found <WordSegment: ([L: 71, P: 70]) 'FROM'>
+WARNING: Parsing errors found and dialect is set to 'postgres'. Have you configured your dialect correctly?
+All Finished!

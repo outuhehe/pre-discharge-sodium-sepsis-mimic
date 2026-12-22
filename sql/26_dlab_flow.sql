@@ -1,6 +1,8 @@
 -- 26_dlab_flow.sql
 -- Purpose: stepwise cohort counts for the Figure 2 flow diagram (exclusions at each step)
+SET statement_timeout = '600s';
 
+\echo '=== Flow diagram steps ==='
 WITH s1 AS (
   SELECT * FROM work_dlab.panel
 ),
@@ -30,6 +32,7 @@ SELECT '4 With pre-discharge sodium', count(*), count(DISTINCT subject_id), sum(
 UNION ALL
 SELECT '5 First admission per patient (main cohort)', count(*), count(DISTINCT subject_id), sum(death30) FROM s5;
 
+\echo '=== Exclusion counts ==='
 SELECT (SELECT count(*) FROM work_dlab.panel) - (SELECT count(*) FROM work_dlab.panel WHERE sepsis3) AS excl_nonsepsis,
        (SELECT count(*) FROM work_dlab.panel WHERE sepsis3) - (SELECT count(*) FROM work_dlab.panel WHERE sepsis3 AND discharge_location <> 'HOSPICE') AS excl_hospice,
        (SELECT count(*) FROM work_dlab.panel WHERE sepsis3 AND discharge_location <> 'HOSPICE')

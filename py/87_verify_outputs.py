@@ -36,7 +36,7 @@ REFIT = os.path.join(CODE_ROOT, "out", "refit_primary.csv")
 # The risk difference (2.49 pp for 142-145, written by 73_table2_ref.R) is computed
 # but not reported in the current manuscript, which reports adjusted odds ratios;
 # it is therefore not asserted here.
-COUNTS = ["16,694", "782", "1,773", "39.1"]
+COUNTS = ["16,694", "782", "1,773", "37.2", "21 parameters"]
 # Rows of refit_primary.csv that the manuscript reports as adjusted estimates.
 # Row B (with discharge disposition) is not listed: the primary model omits that
 # covariate and the manuscript never prints its estimate, so asking for it here
@@ -102,7 +102,9 @@ def main():
         pats = ["%.2f (95%% CI %.2f-%.2f)" % (or_, lo, hi),
                 "%.2f (%.2f-%.2f)" % (or_, lo, hi),
                 "%.2f (95%% CI %.2f to %.2f)" % (or_, lo, hi),
-                "%.2f (%.2f to %.2f)" % (or_, lo, hi)]
+                "%.2f (%.2f to %.2f)" % (or_, lo, hi),
+                "%.2f (95%% CI %.2f\u2013%.2f)" % (or_, lo, hi),
+                "%.2f (%.2f\u2013%.2f)" % (or_, lo, hi)]
         if not any(p in ms for p in pats):
             fails.append("%s / %s: expected %.2f (%.2f-%.2f) not found"
                          % (model, level, or_, lo, hi))

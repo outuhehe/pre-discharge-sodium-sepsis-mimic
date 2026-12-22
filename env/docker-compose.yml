@@ -1,0 +1,50 @@
+# ============================================================
+# docker-compose.yml - the R side plus PostgreSQL 17
+#
+#   docker compose -f env/docker-compose.yml up -d db
+#   # load the MIMIC-IV CSVs into the database (data stay out of the image, see env/README.md)
+#   docker compose -f env/docker-compose.yml run --rm r Rscript env/check_env.R
+#
+# The data directory is a named volume, so the raw MIMIC CSVs never enter the repository or the image.
+# ============================================================
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: mimic
+      TZ: Asia/Shanghai
+    ports:
+      - "5431:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d mimic"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  r:
+    build:
+      context: ..
+      dockerfile: env/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MIMIC_PROJ: /work
+      PGHOST: db
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: mimic
+      PGCLIENTENCODING: UTF8
+      TZ: Asia/Shanghai
+    working_dir: /work
+    volumes:
+      - ..:/work
+    command: ["Rscript", "env/check_env.R"]
+
+volumes:
+  pgdata:

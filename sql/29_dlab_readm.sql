@@ -6,6 +6,7 @@
 --   time origin = dischtime (same as the main outcome)
 --   composite = 30-day death or 30-day readmission, whichever comes first
 -- ============================================================
+\set ON_ERROR_STOP on
 
 DROP TABLE IF EXISTS work_dlab.t1_readm;
 
@@ -37,14 +38,16 @@ SELECT hadm_id,
        CASE WHEN death30 = 1 OR readm_time IS NOT NULL THEN 1 ELSE 0 END AS comp30
 FROM nx;
 
-CREATE INDEX ix_t1_readm_hadm_id_1 ON work_dlab.t1_readm (hadm_id);
+CREATE INDEX ON work_dlab.t1_readm (hadm_id);
 
+\echo '=== 1. Rows and events ==='
 SELECT count(*) AS n,
        sum(readm30) AS readm30,
        sum(death30) AS death30,
        sum(comp30) AS comp30
 FROM work_dlab.t1_readm;
 
+\echo '=== 2. By band: readmission and composite rates ==='
 SELECT band,
        count(*) n,
        sum(r.readm30) readm, round(100.0*avg(r.readm30),2) readm_pct,
@@ -55,17 +58,20 @@ JOIN work_dlab.t1_pf_v3 p USING (hadm_id)
 GROUP BY band
 ORDER BY band;
 
+\echo '=== 3. Logical consistency: readmission after death ==='
 SELECT count(*) FILTER (WHERE death30 = 1 AND readm30 = 1) AS dead_and_readm,
        count(*) FILTER (WHERE readm_days < 0) AS neg_days,
        min(readm_days) AS min_days, max(readm_days) AS max_days
 FROM work_dlab.t1_readm;
 
-SELECT CASE WHEN readm_days < 0 THEN 0 WHEN readm_days >= 30 THEN 7 ELSE CAST(FLOOR(readm_days / 5.0) AS INTEGER) + 1 END AS bucket,
+\echo '=== 4. Distribution of time to readmission ==='
+SELECT width_bucket(readm_days, 0, 30, 6) AS bucket,
        count(*) n, min(readm_days) mn, max(readm_days) mx
 FROM work_dlab.t1_readm
 WHERE readm30 = 1
 GROUP BY bucket ORDER BY bucket;
 
+\echo '=== 5. Discharge disposition x readmission (structural difference check) ==='
 SELECT discharge_location,
        count(*) n,
        sum(readm30) readm,

@@ -2,6 +2,7 @@
 -- Purpose: sensitivity 1 (home discharge only) cells and main-contrast OR/CI; this was a blocker, so numbers come before scripting
 -- Definitions: sepsis survivors discharged alive, not hospice, with sodium in the 24 h before discharge; home = discharge_location IN ('HOME','HOME HEALTH CARE')
 -- Cells and crude OR only, no model (guardrail 7: definitions before analysis)
+SET statement_timeout = '1800s';
 
 DROP TABLE IF EXISTS work_dlab.t1_home;
 CREATE TABLE work_dlab.t1_home AS
@@ -25,6 +26,7 @@ WHERE p.sepsis3
 CREATE INDEX ix_t1h_band ON work_dlab.t1_home (band);
 CREATE INDEX ix_t1h_home ON work_dlab.t1_home (is_home);
 
+\echo '=== 1) Discharge disposition distribution in this cohort (n / 30-day deaths) ==='
 SELECT discharge_location,
        count(*) AS n,
        sum(death30) AS d30,
@@ -33,11 +35,13 @@ FROM work_dlab.t1_home
 GROUP BY discharge_location
 ORDER BY n DESC;
 
+\echo '=== 2) Home vs non-home (totals and events) ==='
 SELECT CASE WHEN is_home THEN 'home' ELSE 'non-home' END AS grp,
        count(*) AS n, sum(death30) AS d30,
        ROUND(100.0 * sum(death30) / count(*), 2) AS pct
 FROM work_dlab.t1_home GROUP BY 1 ORDER BY 1;
 
+\echo '=== 3) Home subgroup: five-band cells + crude OR (hadm level, same definitions as the main table) ==='
 WITH s AS (
   SELECT band, count(*)::numeric AS n, sum(death30)::numeric AS d
   FROM work_dlab.t1_home WHERE is_home GROUP BY band
@@ -56,6 +60,7 @@ SELECT s.band,
 FROM s CROSS JOIN ref
 ORDER BY s.band;
 
+\echo '=== 4) Home subgroup: first admission per patient (same unit as the main analysis) ==='
 WITH h AS (SELECT * FROM work_dlab.t1_home WHERE is_home AND rn_subj = 1),
      s AS (SELECT band, count(*)::numeric AS n, sum(death30)::numeric AS d FROM h GROUP BY band),
      ref AS (SELECT n AS n0, d AS d0 FROM s WHERE band = '139-141')
@@ -68,6 +73,7 @@ SELECT s.band, s.n::int AS n, s.d::int AS d30,
              + 1.96*sqrt(1/s.d + 1/(s.n-s.d) + 1/ref.d0 + 1/(ref.n0-ref.d0)))::numeric, 3) AS OR_hi
 FROM s CROSS JOIN ref ORDER BY s.band;
 
+\echo '=== 5) Sensitivity main contrast: home 142-145 vs 139-141 (with event-count gate) ==='
 WITH s AS (
   SELECT band, count(*)::numeric AS n, sum(death30)::numeric AS d
   FROM work_dlab.t1_home WHERE is_home AND band IN ('139-141','142-145')
@@ -85,6 +91,7 @@ SELECT a.n1::int AS n_142_145, a.d1::int AS ev_142_145,
             ELSE 'fail (<40): point estimate only, flag as imprecise' END AS gate
 FROM a CROSS JOIN b;
 
+\echo '=== 6) Structure check: rows / patients / events ==='
 SELECT count(*) AS n_hadm,
        count(DISTINCT subject_id) AS n_subject,
        sum(death30) AS d30,

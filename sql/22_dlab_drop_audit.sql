@@ -4,6 +4,7 @@
 --   (2) whether the time ordering of peak and discharge sodium holds
 --   (3) whether the mortality direction across drop strata within 142-145 is actually driven by peak
 -- Discipline: single join plus window functions, no correlated subquery scanning labevents row by row
+SET statement_timeout = '1800s';
 
 DROP TABLE IF EXISTS work_dlab.na_peak2;
 CREATE TABLE work_dlab.na_peak2 AS
@@ -43,6 +44,7 @@ LEFT JOIN work_dlab.na_peak2 k ON k.hadm_id = f.hadm_id;
 
 CREATE INDEX ix_nadrop2 ON work_dlab.na_drop2 (hadm_id);
 
+\echo '=== (1)-A) Size of the negative side: how many cases and events with drop < 0 ==='
 SELECT CASE WHEN drop_na IS NULL THEN 'missing'
             WHEN drop_na < 0 THEN 'neg (<0)'
             WHEN drop_na = 0 THEN 'zero'
@@ -51,12 +53,14 @@ SELECT CASE WHEN drop_na IS NULL THEN 'missing'
        ROUND(100.0*sum(death30)/count(*),2) AS pct
 FROM work_dlab.na_drop2 GROUP BY 1 ORDER BY 1;
 
+\echo '=== (1)-B) The 15 most extreme negatives (peak < discharge sodium) ==='
 SELECT hadm_id, na_peak, na_dis, drop_na, gap_hours, death30
 FROM work_dlab.na_drop2
 WHERE drop_na < 0
 ORDER BY drop_na ASC
 LIMIT 15;
 
+\echo '=== (1)-C) Sampling density on the peak side among negatives (only a few sodium values) ==='
 SELECT CASE WHEN drop_na < 0 THEN 'neg' ELSE 'non-neg' END AS grp,
        count(*) AS n,
        ROUND(AVG(n_peak_vals)::numeric, 1) AS mean_n_peak_vals,
@@ -69,6 +73,7 @@ FROM (
 ) t
 GROUP BY 1;
 
+\echo '=== (2) Time ordering: is the peak indeed earlier than the discharge value ==='
 SELECT count(*) AS n,
        sum(CASE WHEN gap_hours > 0 THEN 1 ELSE 0 END) AS n_peak_before,
        sum(CASE WHEN gap_hours <= 0 THEN 1 ELSE 0 END) AS n_violation,
@@ -77,6 +82,7 @@ SELECT count(*) AS n,
        ROUND(min(gap_hours)::numeric, 1) AS min_gap_h
 FROM work_dlab.na_drop2 WHERE gap_hours IS NOT NULL;
 
+\echo '=== (3)-A) Within 142-145: drop strata x mean peak (who drives the mortality direction) ==='
 SELECT CASE WHEN drop_na IS NULL THEN 'missing'
             WHEN drop_na < 5  THEN 'a) <5'
             WHEN drop_na < 10 THEN 'b) 5-9'
@@ -89,6 +95,7 @@ FROM work_dlab.na_drop2
 WHERE band = '142-145'
 GROUP BY 1 ORDER BY 1;
 
+\echo '=== (3)-B) Within 142-145: stratify by peak instead and check mortality (should be monotone if peak drives it) ==='
 SELECT CASE WHEN na_peak IS NULL THEN 'missing'
             WHEN na_peak < 142 THEN 'a) peak<142'
             WHEN na_peak <= 145 THEN 'b) peak 142-145'
@@ -101,6 +108,7 @@ FROM work_dlab.na_drop2
 WHERE band = '142-145'
 GROUP BY 1 ORDER BY 1;
 
+\echo '=== (3)-C) Cross-tab: peak x drop double stratification within 142-145 ==='
 SELECT CASE WHEN na_peak < 146 THEN 'peak<=145' ELSE 'peak>145' END AS peak_grp,
        CASE WHEN drop_na IS NULL THEN 'missing'
             WHEN drop_na < 5 THEN '<5' ELSE '>=5' END AS drop_grp,
@@ -110,6 +118,7 @@ FROM work_dlab.na_drop2
 WHERE band = '142-145'
 GROUP BY 1,2 ORDER BY 1,2;
 
+\echo '=== (4) Whole cohort: mortality by peak band alone (compare with the monotonicity of drop) ==='
 SELECT CASE WHEN na_peak IS NULL THEN 'missing'
             WHEN na_peak < 136 THEN 'a) <136'
             WHEN na_peak < 142 THEN 'b) 136-141'

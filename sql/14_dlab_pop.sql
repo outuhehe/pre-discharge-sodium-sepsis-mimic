@@ -1,6 +1,8 @@
 -- dlab_04_pop.sql
 -- Purpose: 1) screen populations with high event rates; 2) time from last lab to discharge; 3) BUN/Cr; 4) discharge disposition strata
+SET statement_timeout = '900s';
 
+\echo '=== A) 30-day post-discharge mortality by candidate population (hospice excluded) ==='
 SELECT 'all' AS pop, count(*) AS n, sum(death30) AS d30, ROUND(100.0*sum(death30)/count(*),2) AS pct
 FROM work_dlab.base WHERE discharge_location <> 'HOSPICE'
 UNION ALL
@@ -25,6 +27,7 @@ UNION ALL
 SELECT 'dispo=HOME+HHC', count(*), sum(death30), ROUND(100.0*sum(death30)/count(*),2)
 FROM work_dlab.base WHERE discharge_location IN ('HOME','HOME HEALTH CARE');
 
+\echo '=== B) Hours from the last pre-discharge creatinine to discharge (timing heterogeneity) ==='
 SELECT CASE WHEN h IS NULL THEN 'missing'
             WHEN h <= 6 THEN '1) <=6h'
             WHEN h <= 24 THEN '2) 6-24h'
@@ -41,6 +44,7 @@ FROM (
 WHERE hadm_id IN (SELECT hadm_id FROM work_dlab.base WHERE discharge_location <> 'HOSPICE')
 GROUP BY 1 ORDER BY 1;
 
+\echo '=== C) Sepsis survivors: discharge BUN/Cr ratio bands ==='
 SELECT CASE WHEN bun_out IS NULL OR cr IS NULL OR cr <= 0 THEN 'missing'
             WHEN bun_out/cr < 15 THEN '1) <15'
             WHEN bun_out/cr < 20 THEN '2) 15-19'

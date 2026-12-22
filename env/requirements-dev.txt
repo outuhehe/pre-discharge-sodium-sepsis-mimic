@@ -1,0 +1,8 @@
+# Optional development dependencies. The analysis itself uses the R stack pinned in
+# env/renv.lock; Python is only used for the manifest, dictionary, numeric-assertion and
+# syntax-gate scripts, all of which run on the standard library alone.
+#
+# sqlfluff is the SQL linter invoked by py/89_check_syntax.py when it is on PATH. Pin the
+# version that produced out/sql_lint.txt so a rerun reports the same rule set:
+#   pip install -r env/requirements-dev.txt
+sqlfluff==4.6.0

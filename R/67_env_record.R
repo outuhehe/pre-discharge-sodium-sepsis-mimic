@@ -16,7 +16,7 @@ lines <- c(
   paste("R version       :", R.version.string),
   paste("Platform        :", R.version$platform),
   paste("OS              :", utils::sessionInfo()$running),
-  paste("DuckDB          :", Sys.getenv("DUCKDB_VERSION", unset = "unknown"), "(in-process; no database server)"),
+  paste("PostgreSQL      : 17 (server and psql, recorded in README section 9)"),
   paste("Time zone       :", Sys.timezone()),
   paste("Locale collate  :", Sys.getlocale("LC_COLLATE")),
   ""

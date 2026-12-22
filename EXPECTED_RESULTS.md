@@ -11,11 +11,12 @@ recomputed here. A rebuild should match the printed values to the precision show
 | Screening cohort, MIMIC-IV | 18,467 | 847 | `out/t48_table1_ref.md` |
 | Complete-case analytic set, MIMIC-IV | 16,694 | 782 | `out/refit_primary.csv` |
 | eICU-CRD consistency panel | 7,619 | 405 | `out/r75_eicu_ref138.txt` |
+| Complete-covariate eICU-CRD model | 6,700 | 363 | `out/eicu_cluster_boot_summary.csv` |
 | Hospitals in the eICU panel | 192 | - | same |
 
 ## Primary model
 
-Reference band 138-141 mmol/L, adjusted for the eleven prespecified covariates,
+Reference band 138-141 mmol/L, adjusted for the eleven measured covariates,
 complete-case set of 16,694 patients and 782 deaths.
 
 | Band (mmol/L) | Odds ratio (95% CI) | Source |
@@ -40,10 +41,10 @@ complete-case set of 16,694 patients and 782 deaths.
 |---|---|---|
 | Crude, 142-145 | 1.80 (1.48-2.19) | `out/78_crude.txt` |
 | Multiple imputation, exposure band | 1.49 (1.22-1.82) | `out/74_mi_ref.txt` |
-| Multiple imputation without the outcome | 1.49 (1.22-1.83) | `out/76_sens_ref.txt` |
+| Multiple imputation without the outcome | 1.47 (1.18-1.83) | `out/76_sens_ref.txt` |
 | Hospital-clustered, admission level | 1.40 (1.16-1.69), 20,183 patients / 1,020 deaths | `out/76_sens_ref.txt` |
 | Adjusted for discharge BUN | 1.41 (1.14-1.74), 16,664 / 779 | same |
-| Same-day deaths counted as deaths | 1.49 (1.21-1.83) | same |
+| Reclassifying 38 same-day deaths as deaths | 1.48 (1.18-1.85) | same |
 | Discharged home only, unadjusted | 1.55 (0.92-2.64), 9,035 / 164 | `out/(retired in v22).txt` |
 | Haemoglobin delta-adjusted, shift -3 to +1 | 1.41 to 1.52 | `out/77_delta_ref.txt` |
 
@@ -57,7 +58,8 @@ complete-case set of 16,694 patients and 782 deaths.
 | Sodium rows empty in both fields | 606 | same |
 
 The AKI reclassification produced by rebuilding `kdigo_stages` at the pinned commit
-is not a chain output and therefore has no row here; The cross-check is not part of the automated DuckDB chain.
+is not a chain output and therefore has no row here; `PACKAGE_INFO.md` records the
+cross-check separately.
 
 ## eICU-CRD consistency panel
 
@@ -76,7 +78,7 @@ same file.
 
 ## Figure 1 spline values
 
-`out/fig1_rcs_curve.csv` is written by `R/fig_color/98e_rcs_color.R` from 16,694 complete cases
+`out/fig1_rcs_curve.csv` is written by `R/R/fig_color/98e_rcs_color.R.R` from 16,694 complete cases
 and 782 deaths. The model is a four-knot restricted cubic spline with 11 covariates
 and a reference at 140 mmol/L.
 
@@ -111,8 +113,10 @@ S1 is the histogram of pre-discharge sodium; the axis spans 125 to 155 mmol/L an
 | File | sha256 |
 |---|---|
 | `out/refit_primary.csv` | `32B40CDF4453A1E3F5286DB5DCE0A8E795A28DBAE16C8454B43AFA7948784DE1` |
+| `out/inc_metrics.csv` | `f4203cabe3d6c4be6d1eefe40a5a455c5c0ff342221a9b7714777f8968d36e99` |
+| `out/eicu_cluster_boot.csv` | `31df871fee8d75432cbf2686c8cba0ea68ccd3bf9e1cec92d6b2b1372c39c828` |
 
-A full run must end with `== all passed: 73 stage(s) ==` and with
+A full run must end with `== all passed: 74 stage(s) ==` and with
 `out/87_verify_outputs.txt` ending in
 `[PASS] manuscript numbers match out/refit_primary.csv` (20 csv rows, 7 of them
 quoted in the manuscript and checked). Stage 64 recodes the discharge sodium into

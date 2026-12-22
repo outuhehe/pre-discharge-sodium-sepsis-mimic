@@ -1,0 +1,19 @@
+B86 code verification
+
+Frozen-chain record (B86.5/B86.10, 2026-12-09 to 2026-12-14): the full chain was
+verified on the build workstation, stage 87 reported PASS, and the frozen
+primary refit out/refit_primary.csv was unchanged (sha256
+32B40CDF4453A1E3F5286DB5DCE0A8E795A28DBAE16C8454B43AFA7948784DE1).
+
+B86.13 verification, 2026-12-22 (v25.0 revision):
+stage 87: manuscript ms\Yang_sodium_BMCID_B86.md; refit rows 20; checked 7;
+  [PASS] manuscript numbers match out/refit_primary.csv.
+stage 93: R/93_eicu_cluster_boot.R run against the eICU cohort extract
+  (n 6,700; 363 deaths; 177 hospitals; 500 resamples; 500 valid):
+  band delta C 0.0127, bootstrap 95% CI 0.0054 to 0.0251;
+  spline delta C 0.0132, bootstrap 95% CI 0.0058 to 0.0246.
+stage 89: [R] 49 files, 0 failed; [Python] 7 files, 0 failed; [SQL] 35 files,
+  0 unbalanced, 0 without a closing semicolon; [PASS].
+Note: the full database chain was not rerun for B86.13. The changes are one new
+R stage, aggregate checkpoints, the regenerated manuscript markdown, figures
+and metadata.

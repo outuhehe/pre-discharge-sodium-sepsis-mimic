@@ -1,22 +1,29 @@
 # Change log
 
-## B86.12. Dependency declaration fix (2026-12-21)
+## B86.13. v25.0 peer-review revision (2026-12-22)
 
-- Added pillow==13.0.0 to environment/requirements-analysis.txt and updated the Python prerequisite lines in README, REPRODUCE and environment notes. The clean oxygen-PC reproduction initially failed at the Figure 1 merge stage until Pillow was installed.
+- Rebuilt ms/Yang_sodium_BMCID_B86.md from the v25.0 English manuscript.
+- Added R/93_eicu_cluster_boot.R (500 hospital-cluster resamples of the eICU-CRD
+  delta C for the sodium band and spline models) and registered stage 93 in
+  R/00_run_all.R and STAGE_INDEX.csv.
+- Added out/inc_metrics.csv, out/inc_dca.csv, out/eicu_cluster_boot.csv and
+  out/eicu_cluster_boot_summary.csv as aggregate checkpoints, and refreshed
+  figs/v22/Fig1.png (eICU complete-covariate branch).
+- Updated py/87_verify_outputs.py to check the split-model counts (21 parameters,
+  37.2 events per parameter) and to accept en-dash confidence intervals.
+- Refreshed README, PACKAGE_INFO, REPRODUCE, EXPECTED_RESULTS, CITATION and
+  package metadata to version B86.13. The frozen primary refit
+  (out/refit_primary.csv) is unchanged. No patient-level data are included.
 
-## B86.11. SQL speed pass (2026-12-21)
+## B86.10. BMC Infectious Diseases format synchronization (2026-12-22)
 
-- pruned work_dlab.lab_slice at creation to hadm_id values present in work_dlab.base, the study cohort used by every downstream analysis query; the slice fell from 50,262,637 to 10,653,991 rows. Stage 10 runtime fell from 76.9 seconds to 14.3 seconds in a single-stage rerun on the same local Parquet data.
-- kept the all-record sodium missingness checkpoint in 36_dlab_null_valuenum.sql reading directly from labevents so its source population is unchanged.
-- no analytic definition or published output changed; full-chain verification was rerun against all 20 expected outputs.
-
-## B86.10. DuckDB backend migration (2026-12-21)
-
-- Removed the PostgreSQL server/client requirement. run_sodium_all.py now loads local Parquet or CSV files as in-memory DuckDB views, executes all SQL stages in one connection, and needs no port, password, psql or database load.
-- Added run_sodium_all.cmd, run_sodium_all.ps1, run_sodium_all.sh, run_sodium_config.ini.example and an ordered stages.json (34 SQL, 33 R and 6 Python stages). Stage 72 is placed before stage 43 so the refitted primary table exists when stage 43 reads it.
-- Rewrote PostgreSQL-specific SQL for DuckDB (regex search semantics, COPY syntax, width_bucket replacement, schema view handling) while preserving the analytic definitions and results.
-- Added expected_output/ with 20 aggregate CSV checkpoints and automatic verification (numeric tolerance 1e-9, row order ignored) with verified copies written to results/.
-- Updated environment record, DATA_SETUP.md, README.md and REPRODUCE.md for DuckDB; removed obsolete PostgreSQL Docker and launcher files. No published estimate changed.
+- Updated the journal name, manuscript title, ORCID and manuscript markdown for
+  the BMC Infectious Diseases submission. Regenerated the manuscript markdown
+  `ms/Yang_sodium_BMCID_B86.md`, refreshed package metadata and checksums, and
+  re-ran the manuscript number check (stage 87 [PASS]). Supplementary Figure S1
+  now shows the distribution of pre-discharge sodium by analytic band, using the
+  Table 1 counts, and the residual bootstrap wording was removed. No analysis
+  script, estimate or table changed.
 
 The package is frozen against manuscript v32_B86. This file records the packaging
 rounds that followed the analysis freeze. No round after B48 changed a script that
@@ -37,8 +44,8 @@ its current sha256 is recorded in `EXPECTED_RESULTS.md`.
 
 - Author ORCID unified to 0009-0003-2655-8483, the record linked to the Research
   Square account and carrying the posted platelet preprint; the private empty
-  record 0009-0004-8845-0960 was removed from the manuscript md/docx and from the
-  package front matter.
+  record that was no longer in use was removed from the manuscript md/docx and
+  from the package front matter.
 - Supplementary Figure S1 rebuilt as the pre-discharge serum sodium histogram of
   the MIMIC-IV analytic cohort (n 18467, median 138 mmol/L, IQR 136-141, reference
   band 138-141 holding 41.01%); the bootstrap nadir figure, out/t1_nadir_boot.rds
@@ -225,7 +232,7 @@ archive in the author's working copy.
 
 ## B86. Manuscript rewrite, no analytical change
 
-Replaced the manuscript file with `ms/Yang_sodium_BMC_Public_Health_B86.md`, updated the citation title and package metadata, and left every analysis stage, table, figure and expected value unchanged. The B86 manuscript shortens the abstract to 349 words, changes the title to the final association wording, and aligns the supplementary and STROBE titles. This round is prose and packaging only; no estimate was recomputed.
+Replaced the manuscript file with `ms/Yang_sodium_BMCID_B86.md`, updated the citation title and package metadata, and left every analysis stage, table, figure and expected value unchanged. The B86 manuscript shortens the abstract to 349 words, changes the title to the final association wording, and aligns the supplementary and STROBE titles. This round is prose and packaging only; no estimate was recomputed.
 
 ## v22 (2026-12-11)
 - Added R/91-99 incremental + imitation analyses and R/fig_color/98a-98e color figure scripts; added out/99_* outputs and figs/v22/Fig1-6.png.

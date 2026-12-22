@@ -13,7 +13,6 @@ dist/
 # docs/*.csv are aggregate inputs and documentation, not patient-level data.
 # FIG5_SENSITIVITY_ROWS.csv is read by stage 65; DATA_DICTIONARY.csv ships with the code.
 !docs/*.csv
-!expected_output/*.csv
 *.png
 *.pdf
 *.zip
@@ -30,5 +29,3 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
-data/
-results/

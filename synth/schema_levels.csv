@@ -1,0 +1,31 @@
+variable,level,share
+gender,F,0.41371
+gender,M,0.58629
+first_careunit,Cardiac Vascular Intensive Care Unit (CVICU),0.23198
+first_careunit,Coronary Care Unit (CCU),0.09888
+first_careunit,Intensive Care Unit (ICU),0.00011
+first_careunit,Med/Surg,5e-05
+first_careunit,Medical Intensive Care Unit (MICU),0.26014
+first_careunit,Medical/Surgical Intensive Care Unit (MICU/SICU),0.16911
+first_careunit,Medicine,0.00038
+first_careunit,Medicine/Cardiology Intermediate,5e-05
+first_careunit,Neuro Intermediate,0.02383
+first_careunit,Neuro Stepdown,0.00856
+first_careunit,Neuro Surgical Intensive Care Unit (Neuro SICU),0.01023
+first_careunit,PACU,0.00065
+first_careunit,Surgery/Trauma,0.00016
+first_careunit,Surgery/Vascular/Intermediate,0.0026
+first_careunit,Surgical Intensive Care Unit (SICU),0.11718
+first_careunit,Trauma SICU (TSICU),0.07608
+discharge_location,ACUTE HOSPITAL,0.01722
+discharge_location,AGAINST ADVICE,0.0085
+discharge_location,ASSISTED LIVING,0.00168
+discharge_location,CHRONIC/LONG TERM ACUTE CARE,0.11718
+discharge_location,DIED,0.00271
+discharge_location,HEALTHCARE FACILITY,6e-04
+discharge_location,HOME,0.16933
+discharge_location,HOME HEALTH CARE,0.31992
+discharge_location,OTHER FACILITY,0.00455
+discharge_location,PSYCH FACILITY,0.00162
+discharge_location,REHAB,0.10467
+discharge_location,SKILLED NURSING FACILITY,0.25202

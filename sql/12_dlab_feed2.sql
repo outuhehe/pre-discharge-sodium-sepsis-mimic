@@ -1,5 +1,6 @@
 -- dlab_02_feed2.sql
 -- Purpose: check coverage of the v3.1 new lab feed (52xxx/53xxx) in the discharge window and decide whether a union is needed
+SET statement_timeout = '900s';
 
 DROP TABLE IF EXISTS work_dlab.dis_lab2;
 CREATE TABLE work_dlab.dis_lab2 AS
@@ -15,10 +16,12 @@ WHERE l.valuenum IS NOT NULL
   AND l.charttime <= b.dischtime
 ORDER BY b.hadm_id, l.itemid, l.charttime DESC, l.specimen_id DESC;
 
+\echo '=== New feed itemid coverage ==='
 SELECT itemid, max(valueuom) AS uom, count(*) AS n,
        ROUND(percentile_cont(0.5) WITHIN GROUP (ORDER BY valuenum)::numeric, 2) AS p50
 FROM work_dlab.dis_lab2 GROUP BY itemid ORDER BY n DESC;
 
+\echo '=== Key-metric coverage after union (denominator 75,766) ==='
 SELECT 'creatinine' AS analyte,
        count(DISTINCT hadm_id) AS n_union
 FROM (SELECT hadm_id FROM work_dlab.dis_lab WHERE itemid = 50912
