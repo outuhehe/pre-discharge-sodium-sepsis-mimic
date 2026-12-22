@@ -1,5 +1,10 @@
 # Change log
 
+## B86.14. Hospice-retention sensitivity (2026-12-22)
+
+- Added sql/45_hospice_panel.sql and R/46_hospice_sensitivity.R (75 stages: 35 SQL, 34 R, 6 Python). The panel retains 1,201 hospice discharges and 78 admissions with missing discharge disposition before reselecting the first eligible hospitalisation per patient (18,752 patients, 1,025 deaths; 16,942 complete cases, 939 deaths).
+- Added the two hospice-retention rows to Figure 4 and expected_output/hospice_sensitivity_models.csv and expected_output/hospice_sensitivity_models_plus_is_home.csv (22 checkpoints). Primary results unchanged.
+
 ## B86.12. Dependency declaration fix (2026-12-21)
 
 - Added pillow==13.0.0 to environment/requirements-analysis.txt and updated the Python prerequisite lines in README, REPRODUCE and environment notes. The clean oxygen-PC reproduction initially failed at the Figure 1 merge stage until Pillow was installed.

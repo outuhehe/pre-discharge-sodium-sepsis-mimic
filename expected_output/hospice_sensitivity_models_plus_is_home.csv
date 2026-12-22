@@ -1,0 +1,4 @@
+variant,n_cc,events_cc,OR,lo,hi,p
+primary_anchor_plus_is_home,16694,782,1.3842,1.1187,1.7127,0.002773
+hospice_all_retained_plus_is_home,16904,936,1.3782,1.1283,1.6834,0.001674
+hospice_only_known_disposition_plus_is_home,16904,936,1.3782,1.1283,1.6834,0.001674

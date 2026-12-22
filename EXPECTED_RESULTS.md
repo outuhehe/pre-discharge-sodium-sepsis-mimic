@@ -45,6 +45,9 @@ complete-case set of 16,694 patients and 782 deaths.
 | Adjusted for discharge BUN | 1.41 (1.14-1.74), 16,664 / 779 | same |
 | Same-day deaths counted as deaths | 1.49 (1.21-1.83) | same |
 | Discharged home only, unadjusted | 1.55 (0.92-2.64), 9,035 / 164 | `out/(retired in v22).txt` |
+| Hospice or missing disposition retained, 142-145 | 18,752 / 1,025; 16,942 / 939; 1.47 (1.20-1.79) | `out/hospice_sensitivity_models.csv` |
+| Hospice retained, known disposition, 142-145 | 18,709 / 1,020; 16,904 / 936; 1.46 (1.20-1.78) | same |
+| Hospice or missing disposition retained, plus discharge disposition | 16,904 / 936; 1.38 (1.13-1.68) | `out/hospice_sensitivity_models_plus_is_home.csv` |
 | Haemoglobin delta-adjusted, shift -3 to +1 | 1.41 to 1.52 | `out/77_delta_ref.txt` |
 
 ## Data-integrity checkpoints
@@ -112,7 +115,7 @@ S1 is the histogram of pre-discharge sodium; the axis spans 125 to 155 mmol/L an
 |---|---|
 | `out/refit_primary.csv` | `32B40CDF4453A1E3F5286DB5DCE0A8E795A28DBAE16C8454B43AFA7948784DE1` |
 
-A full run must end with `== all passed: 73 stage(s) ==` and with
+A full run must end with `== all passed: 75 stage(s) ==` and with
 `out/87_verify_outputs.txt` ending in
 `[PASS] manuscript numbers match out/refit_primary.csv` (20 csv rows, 7 of them
 quoted in the manuscript and checked). Stage 64 recodes the discharge sodium into

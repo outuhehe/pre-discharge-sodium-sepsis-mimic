@@ -4,7 +4,7 @@ Reproducibility code for the analysis of the last serum sodium measured within 2
 
 This package reads local Parquet or CSV files with in-process DuckDB. No PostgreSQL server, port, password or client tool is required. A credentialed user can rebuild every reported number, table and figure from local copies of the two databases.
 
-Package version: B86.10 (DuckDB backend), 2026-12-21
+Package version: B86.14 (DuckDB backend), 2026-12-22
 
 ## Fast reproducibility check
 
@@ -22,10 +22,10 @@ A successful full run ends with VERIFY RESULT: PASS and copies the verified aggr
 
 | Path | What it holds |
 |---|---|
-| run_sodium_all.py | Cross-platform DuckDB master pipeline (stages.json lists all 73 stages) |
+| run_sodium_all.py | Cross-platform DuckDB master pipeline (stages.json lists all 75 stages) |
 | run_sodium_all.cmd, run_sodium_all.ps1, run_sodium_all.sh | One-command launchers for Windows and macOS/Linux |
 | run_sodium_config.ini.example | Optional local data-folder and Rscript path template |
-| stages.json | Ordered stage list: 34 DuckDB SQL stages, 33 R stages and 6 Python stages |
+| stages.json | Ordered stage list: 35 DuckDB SQL stages, 34 R stages and 6 Python stages |
 | sql/ | Cohort construction and exports: 08-38 MIMIC-IV and eICU-CRD chains; 61 measurement counts; 99 sodium-support SQL |
 | R/ | Analysis, models, sensitivity analyses, multiple imputation, tables, figures and environment record |
 | py/ | Data dictionary, expected-output verifier, manifest, syntax check and colour-figure helpers |
@@ -33,7 +33,7 @@ A successful full run ends with VERIFY RESULT: PASS and copies the verified aggr
 | synth/ | Synthetic plumbing demo that needs no credentialed data |
 | docs/ | Data setup guide, data dictionary, code lists and figure-number map |
 | environment/ | Exact Python requirement and environment notes |
-| expected_output/ | 20 frozen aggregate CSV checkpoints used by the verifier |
+| expected_output/ | 22 frozen aggregate CSV checkpoints used by the verifier |
 | SAP.md, EXPECTED_RESULTS.md | Statistical analysis plan and headline acceptance values |
 | DATA_AVAILABILITY.md, SECURITY_AND_PRIVACY.md | Data access and safe-use notes |
 | CITATION.cff, LICENSE, CHANGELOG.md | Citation, licence and packaging history |
@@ -50,6 +50,7 @@ The leading number in a script name is its numeric stage label. The execution or
 | sql/61_dlab_measure_counts.sql, sql/99_na_d3.sql, sql/99_na_exports.sql | Measurement counts and sodium support exports |
 | R/00_config.R, R/40_build_first_hosp_panel.R, R/41_primary_models.R, R/42_sensitivity.R | Shared paths, first-hospital-stay panel, primary and sensitivity models |
 | R/43_ext_analyses_b33.R, R/44_absrisk_readm.R, R/47_bun_sensitivity.R, R/48_redteam_checks_b33.R | Extended analyses, absolute risk, BUN sensitivity and red-team checks |
+| sql/45_hospice_panel.sql, R/46_hospice_sensitivity.R | Hospice-retention sensitivity panel, flow counts and 11-covariate refit |
 | R/51_B_support.R, R/54_table1.R, R/55_s2_coefficients.R, R/56_table2.R | Support tables, baseline table, coefficient table and table assembly |
 | R/59_mi_no_outcome.R, R/60_export_pf_hadm.R, R/67_env_record.R | Multiple imputation, analysis-set export and environment record |
 | R/72_refit_primary.R, R/73_table2_ref.R, R/74_mi_ref.R, R/75_reframe_tables.R, R/76_sens_ref.R, R/77_delta_ref.R, R/78_crude.R | Reference-band refits, imputation summaries, sensitivity refits and crude estimates |
@@ -91,12 +92,12 @@ Direct Python call on any operating system:
 
     python run_sodium_all.py --data-dir /path/to/data --verify
 
-The launcher finds Python and Rscript from PATH or common install locations, checks every required input table, opens local Parquet/CSV files as DuckDB views in memory, runs all 73 stages in stages.json order, verifies aggregate expected_output CSVs and copies verified files to results/. Logs are under out/run_all.log and out/<script>.txt.
+The launcher finds Python and Rscript from PATH or common install locations, checks every required input table, opens local Parquet/CSV files as DuckDB views in memory, runs all 75 stages in stages.json order, verifies aggregate expected_output CSVs and copies verified files to results/. Logs are under out/run_all.log and out/<script>.txt.
 
 ## Options
 
 - --preflight: check package files, Python/DuckDB, Rscript and local data tables, then exit.
-- --list: list all 73 stages in execution order.
+- --list: list all 75 stages in execution order.
 - --dry-run: print planned commands without writing outputs.
 - --from <stage> / --to <stage>: filter by numeric stage id, not by run position.
 - --only 43,72: run named stages only.
@@ -118,6 +119,8 @@ Headline acceptance values from the frozen analysis:
 | Band 142-145 mmol/L, adjusted, reference 138-141 | 1.45 (1.17-1.79) | out/refit_primary.csv model A |
 | Band >145 mmol/L | 3.30 (2.47-4.40) | same |
 | Band <136 mmol/L | 1.78 (1.46-2.17) | same |
+| Hospice or missing disposition retained, 142-145 | 1.47 (1.20-1.79) | out/hospice_sensitivity_models.csv |
+| Hospice retained, known disposition, 142-145 | 1.46 (1.20-1.78) | same |
 | Multiple imputation, exposure band 142-145 | 1.49 (1.22-1.82) | out/74_mi_ref.txt |
 | eICU, 136-137 under 138-141 | 0.89 (0.60-1.33) | out/r75_eicu_ref138.txt |
 | eICU, 142-145 under 138-141 | 1.37 (1.06-1.77) | same |
@@ -129,3 +132,4 @@ MIMIC-IV v3.1 (PhysioNet, DOI 10.13026/kpb9-mt58) and eICU-CRD v2.0 (PhysioNet, 
 ## Privacy and limitations
 
 Raw patient records, row-level intermediate CSVs and logs remain local. Only aggregate checkpoint CSVs in expected_output/ should be shared. The synthetic demo exercises the plumbing, not the published estimates. Observational estimates support associations, not causal effects.
+

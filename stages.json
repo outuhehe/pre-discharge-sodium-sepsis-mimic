@@ -224,6 +224,20 @@
     "ms": false
   },
   {
+    "stage": 45,
+    "kind": "sql",
+    "script": "sql/45_hospice_panel.sql",
+    "db": "mimic",
+    "ms": false
+  },
+  {
+    "stage": 46,
+    "kind": "r",
+    "script": "R/46_hospice_sensitivity.R",
+    "db": null,
+    "ms": false
+  },
+  {
     "stage": 41,
     "kind": "r",
     "script": "R/41_primary_models.R",
