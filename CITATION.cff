@@ -8,7 +8,7 @@ authors:
     orcid: "https://orcid.org/0009-0003-2655-8483"
     affiliation: "Department of Critical Care Medicine, Neijiang Hospital of Traditional Chinese Medicine, Neijiang, Sichuan, China"
 license: MIT
-version: B86.14
+version: B86.15
 date-released: 2026-12-22
 keywords:
   - MIMIC-IV

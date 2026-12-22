@@ -1,5 +1,11 @@
 # Change log
 
+## B86.15. Portable hospital length-of-stay rounding (2026-12-22)
+
+- Removed the intermediate ::numeric cast from the hospital length-of-stay expression in sql/10_dlab_base.sql. DuckDB casts DOUBLE to NUMERIC with three decimals before the outer ROUND(..., 2), which double-rounded 789 of 18,752 admissions up by 0.01 day relative to PostgreSQL. Direct ROUND on the double restores the PostgreSQL analysis panel exactly.
+- Refreshed six expected_output checkpoints generated from the previous DuckDB values (99_head.csv, fig3_subgroups_drawn.csv, inc_dca.csv, r12_subgroups_b33.csv, r37_s2_coef.csv, r37_s2_coef_ref138.csv). Differences were confined to the fifth or sixth decimal or smaller; the hospice sensitivity table now matches its checkpoint exactly and all 22 checkpoints pass on a clean oxygen-PC run.
+- No reported manuscript estimate, table or figure changed at reported precision.
+
 ## B86.14. Hospice-retention sensitivity (2026-12-22)
 
 - Added sql/45_hospice_panel.sql and R/46_hospice_sensitivity.R (75 stages: 35 SQL, 34 R, 6 Python). The panel retains 1,201 hospice discharges and 78 admissions with missing discharge disposition before reselecting the first eligible hospitalisation per patient (18,752 patients, 1,025 deaths; 16,942 complete cases, 939 deaths).

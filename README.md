@@ -4,7 +4,7 @@ Reproducibility code for the analysis of the last serum sodium measured within 2
 
 This package reads local Parquet or CSV files with in-process DuckDB. No PostgreSQL server, port, password or client tool is required. A credentialed user can rebuild every reported number, table and figure from local copies of the two databases.
 
-Package version: B86.14 (DuckDB backend), 2026-12-22
+Package version: B86.15 (DuckDB backend), 2026-12-22
 
 ## Fast reproducibility check
 
